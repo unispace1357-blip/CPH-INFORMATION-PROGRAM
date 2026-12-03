@@ -38,21 +38,18 @@ function StaffEmailWorkspace({ routeState }: { routeState: unknown }) {
   const [language,setLanguage] = useState<EmailLanguage>('en')
   const [values,setValues] = useState<Record<string,string>>({})
   const [edited,setEdited] = useState<EmailText | null>(null)
-  const [checked,setChecked] = useState<string[]>([])
   const [showKorean,setShowKorean] = useState(false)
   const [status,setStatus] = useState('')
   const generated = createEmailDraft(template,language,values)
   const draft = edited ?? generated
   const missing = missingEmailFields(template,values)
   const incomplete = missing.length > 0 || hasUnfilledToken(draft) || !draft.subject.trim() || !draft.body.trim()
-  const checklist = ['수신자 이메일 주소 및 고객 정보 확인', ...template.staffChecklistKo.split(';').map(s => s.trim()).filter(Boolean)]
-  const allChecked = checklist.every((_,i) => checked.includes(String(i)))
-  const ready = !incomplete && allChecked && !copying
+  const ready = !incomplete && !copying
   function invalidateCopy(){copySequence.current++;setManualCopy(null);setStatus('')}
   function clearCalculator(){setArrivalTime('');setNightlyRate('');setFeeApplied(false)}
   function changeCalculator(key: 'time'|'rate', value: string){
     if(key==='time')setArrivalTime(value);else setNightlyRate(value)
-    if(feeApplied){setValues(prev=>({...prev,requested_time:'',estimated_fee:''}));setFeeApplied(false);setChecked([]);invalidateCopy()}
+    if(feeApplied){setValues(prev=>({...prev,requested_time:'',estimated_fee:''}));setFeeApplied(false);invalidateCopy()}
   }
   function toggleFavorite(){
     const next=favorites.includes(template.id)?favorites.filter(id=>id!==template.id):[...favorites,template.id]
@@ -63,31 +60,31 @@ function StaffEmailWorkspace({ routeState }: { routeState: unknown }) {
     if(copying||edited||!(feeResult.kind==='hourly'||feeResult.kind==='night'&&feeResult.amount!==null))return
     const amount=feeResult.amount
     if(amount===null)return
-    setFeeApplied(true);setValues(prev=>({...prev,requested_time:formatEarlyTime(arrivalTime,language),estimated_fee:formatEarlyAmount(amount,language)}));setChecked([]);invalidateCopy()
+    setFeeApplied(true);setValues(prev=>({...prev,requested_time:formatEarlyTime(arrivalTime,language),estimated_fee:formatEarlyAmount(amount,language)}));invalidateCopy()
   }
 
   function confirmDiscard() { return !edited || window.confirm('직접 수정한 제목과 본문이 초기화됩니다. 계속하시겠습니까?') }
   function selectTemplate(next: EmailTemplate) {
     if (copying || (hasSelected && next.id === template.id) || !confirmDiscard()) return
     if (!edited && Object.values(values).some(v => v.trim()) && !window.confirm('다른 양식으로 이동하면 입력 내용이 초기화됩니다. 계속하시겠습니까?')) return
-    setHasSelected(true); setTemplate(next); setValues({}); setEdited(null); setChecked([]); clearCalculator(); invalidateCopy()
+    setHasSelected(true); setTemplate(next); setValues({}); setEdited(null); clearCalculator(); invalidateCopy()
   }
   function selectLanguage(next: EmailLanguage) {
     if (copying || next === language || !confirmDiscard()) return
     if (!edited && Object.values(values).some(v => v.trim()) && !window.confirm('발송 언어를 변경하면 입력 내용이 초기화됩니다. 계속하시겠습니까?')) return
-    setLanguage(next); setValues({}); setEdited(null); setChecked([]); clearCalculator(); invalidateCopy()
+    setLanguage(next); setValues({}); setEdited(null); clearCalculator(); invalidateCopy()
   }
   function updateField(key: string, value: string) {
     if (copying) return
-    setValues(previous => ({...previous,[key]:value})); setChecked([]); invalidateCopy()
+    setValues(previous => ({...previous,[key]:value})); invalidateCopy()
   }
   function reset() {
     if (copying || !window.confirm('입력 내용과 수정된 이메일을 모두 지울까요?')) return
-    setValues({}); setEdited(null); setChecked([]); clearCalculator(); invalidateCopy()
+    setValues({}); setEdited(null); clearCalculator(); invalidateCopy()
   }
   function edit(part: keyof EmailText, value: string) {
     if (copying) return
-    setEdited(previous => ({...(previous ?? generated),[part]:value})); setChecked([]); invalidateCopy()
+    setEdited(previous => ({...(previous ?? generated),[part]:value})); invalidateCopy()
   }
   async function copy(part: keyof EmailText | 'all') {
     if (!ready) return
@@ -105,7 +102,7 @@ function StaffEmailWorkspace({ routeState }: { routeState: unknown }) {
     if(!mounted.current)return
     setCopying(false)
     if(sequence!==copySequence.current)return
-    if(result==='success')setStatus('복사했습니다. 발송 전 수신자와 첨부파일을 다시 확인해 주세요.')
+    if(result==='success')setStatus('복사했습니다.')
     else if(result==='manual'){setManualCopy(text);setStatus('자동 복사에 실패했습니다. 아래 내용을 선택하여 직접 복사해 주세요.')}
   }
   return <div className="staff-email-page">
@@ -136,7 +133,7 @@ function StaffEmailWorkspace({ routeState }: { routeState: unknown }) {
           <p className="staff-email-hint" role="status">{favoriteStatus}</p>
           <div className="staff-email-languages" role="group" aria-label="발송 언어">{languages.map(l=><button type="button" key={l.id} aria-pressed={language===l.id} onClick={()=>selectLanguage(l.id)}>{l.label}</button>)}</div>
           <p className="staff-email-hint">발송 언어에 맞춰 입력해 주세요. 입력 내용은 자동 번역되지 않습니다.</p>
-          {edited && <div className="staff-email-notice"><strong>직접 편집 중</strong> 작성 정보는 잠겨 있습니다. 다시 입력하려면 <button type="button" className="staff-email-secondary" onClick={()=>{if(confirmDiscard()){setEdited(null);setChecked([]);invalidateCopy()}}}>자동 작성본으로 복원</button>을 선택하세요.</div>}
+          {edited && <div className="staff-email-notice"><strong>직접 편집 중</strong> 작성 정보는 잠겨 있습니다. 다시 입력하려면 <button type="button" className="staff-email-secondary" onClick={()=>{if(confirmDiscard()){setEdited(null);invalidateCopy()}}}>자동 작성본으로 복원</button>을 선택하세요.</div>}
           {template.id==='early_check_in'&&<div className="staff-email-calculator">
             <h3>얼리 체크인 예상 요금 계산</h3><p className="staff-email-hint">정규 15:00 · 09:00~14:00 정각 기준 시간당 11,000원 · 09:00 이전 1박 요금. 최종 요금과 객실 가능 여부는 별도 확인하세요.</p>
             <div className="staff-email-fields"><label>희망 시간<input type="time" step="60" value={arrivalTime} disabled={!!edited} onChange={e=>changeCalculator('time',e.target.value)}/></label>{feeResult.kind==='night'&&<label>확인된 1박 요금 (원)<input type="number" min="1" step="1" value={nightlyRate} disabled={!!edited} onChange={e=>changeCalculator('rate',e.target.value)}/></label>}</div>
@@ -152,11 +149,7 @@ function StaffEmailWorkspace({ routeState }: { routeState: unknown }) {
           <label className="staff-email-label">제목 / Subject<input lang={language} autoComplete="off" readOnly={missing.length>0} value={draft.subject} onChange={e=>edit('subject',e.target.value)}/></label>
           <label className="staff-email-label">본문 / Body<textarea lang={language} rows={14} autoComplete="off" readOnly={missing.length>0} value={draft.body} onChange={e=>edit('body',e.target.value)}/></label>
           {language !== 'ko' && <><button type="button" className="staff-email-secondary" aria-expanded={showKorean} onClick={()=>setShowKorean(v=>!v)}>{showKorean?'한국어 참고 양식 닫기':'한국어 참고 양식 보기'}</button>{showKorean && <div className="staff-email-reference"><p>표준 양식 참고용 (직접 편집 및 입력값 번역 미반영)</p><pre>{template.translations.ko.subject+'\n\n'+template.translations.ko.body}</pre></div>}</>}
-        </section>
-        <section className="staff-email-panel">
-          <span className="staff-email-kicker">04. 최종 확인</span><h2>발송 전 체크리스트</h2>
-          <div className="staff-email-checklist">{checklist.map((item,i)=><label key={i}><input type="checkbox" checked={checked.includes(String(i))} disabled={incomplete} onChange={e=>{setChecked(prev=>e.target.checked?[...prev,String(i)]:prev.filter(x=>x!==String(i)));invalidateCopy()}}/><span>{item}</span></label>)}</div>
-          <p className="staff-email-hint">{incomplete?'필수 정보 및 미입력 변수를 먼저 확인하세요.':!allChecked?'모든 발송 전 확인사항을 체크해 주세요.':'복사할 준비가 되었습니다.'}</p>
+          <p className="staff-email-hint">{incomplete?'필수 정보 및 미입력 변수를 먼저 확인하세요.':'복사할 준비가 되었습니다.'}</p>
           <div className="staff-email-actions"><button type="button" disabled={!ready} onClick={()=>void copy('subject')}>제목 복사</button><button type="button" disabled={!ready} onClick={()=>void copy('body')}>본문 복사</button><button type="button" className="staff-email-primary" disabled={!ready} onClick={()=>void copy('all')}>이메일 전체 복사</button></div>
           <p role="status" aria-live="polite" className="staff-email-status">{status}</p>
           {manualCopy!==null&&<label className="staff-email-label">수동 복사용 (Ctrl+C / ⌘C)<textarea readOnly rows={8} value={manualCopy} onFocus={e=>e.currentTarget.select()}/></label>}
