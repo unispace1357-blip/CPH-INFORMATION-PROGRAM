@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import whirlpoolGuide from '../../assets/staff-whirlpool-guide.webp'
 import type { ReactNode } from 'react'
 import type { OperationArticle } from '../../data/staffOperations'
 import { hasVisualGuide } from '../../data/staffVisualGuideIds'
@@ -91,7 +92,7 @@ function Content({article}:{article:OperationArticle}) {
     case 'skylight-remote': return <><Flow steps={s.map((title,i)=>({title,icon:(['remote','window','alert','card'] as const)[i],warn:i===2}))}/><Callout>{article.caution} {article.followUp}</Callout></>
     case 'skylight-lights': return <><Flow steps={s.map(title=>({title,icon:'alert',warn:true}))}/><Callout>{article.caution}</Callout></>
     case 'parksuite-skylight': return <><Cards items={[{title:'스카이창 1',detail:'해당 창 주파수 확인',icon:'window'},{title:'스카이창 2',detail:'서로 다른 주파수일 수 있음',icon:'window'}]}/><Flow steps={[{title:s[1]!,icon:'remote'}]}/><Callout>{article.followUp}</Callout></>
-    case 'whirlpool-noise': return <Branch question={{title:'시설팀에 하단 차단기 점검 요청',detail:'옷장 위 · 시설팀 조작',icon:'bath',warn:true}} yes={{title:'소음 해결',detail:'월풀 정상 작동 확인',icon:'check'}} no={{title:'소음 지속',detail:'시설팀과 하단 차단 유지 여부 확인',icon:'alert',warn:true}} footer={article.followUp}/>
+    case 'whirlpool-noise': return <><figure style={{margin:0,display:'grid',justifyItems:'center',gap:8}}><img src={whirlpoolGuide} width={320} height={400} alt="월풀 버튼은 꾹 누르지 말고 가볍게 한 번 누릅니다. 그래도 멈추지 않으면 시설팀에 연락합니다." style={{display:'block',width:'100%',maxWidth:400,height:'auto',borderRadius:8}} data-whirlpool-guide-image="true"/><figcaption style={{fontSize:'0.85rem',textAlign:'center'}}>시설팀 안내 · 버튼 사용법 예시 그림 (약 99%는 시설팀 현장 설명 기준)</figcaption></figure><Branch question={{title:'버튼을 살짝 한 번만 누르기',detail:'꾹 누르거나 계속 누르지 않기',icon:'bath'}} yes={{title:'월풀 멈춤',detail:'정상 정지 확인',icon:'check'}} no={{title:'월풀이 계속 작동',detail:'시설팀 5030 연락',icon:'phone',warn:true}}/></>
     case 'room-type-change': return <RoomChange article={article}/>
     case 'elevator-room-assignment': return <Elevator/>
     case 'smart-tv-pricing': return <SmartTvTable/>
