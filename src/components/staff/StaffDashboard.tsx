@@ -97,6 +97,10 @@ export function StaffRequestShortcut() {
   return <section className="staff-request-shortcut" aria-labelledby="staff-shortcut-request-title">
     <h2 id="staff-shortcut-request-title">직원 요청사항</h2>
     <p>시설 정보 추가, 안내 문구 수정, 오류 및 기능 개선을 요청할 수 있습니다.</p>
+    <div style={{ background: '#8e2230', color: '#fff', borderRadius: '10px', padding: '16px', margin: '12px 0', overflowWrap: 'anywhere' }} role="note" aria-label="직원 요청사항 작성 안내">
+      <strong style={{ display: 'block', fontSize: '1.15rem', lineHeight: 1.5, color: '#fff' }}>작성자 이름 및 상세 내용을 반드시 기재해 주세요.</strong>
+      <span style={{ display: 'block', marginTop: '6px', fontSize: '0.95rem', lineHeight: 1.6, color: '#fff' }}>이름 미기재 시 요청자를 확인할 수 없어 추가 확인 및 조치가 어렵습니다.</span>
+    </div>
     <button type="button" className="button button--secondary" onClick={() => document.querySelector<HTMLButtonElement>('.staff-request-trigger')?.click()}>요청사항 작성하기</button>
   </section>
 }
