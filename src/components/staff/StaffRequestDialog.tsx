@@ -51,6 +51,10 @@ export function StaffRequestDialog({ onDismiss }: Props) {
     <p id="staff-request-description" className="staff-request-description">
       시설 정보 추가, 안내 문구 수정, 오류 및 기능 개선을 요청할 수 있습니다.
     </p>
+    <div style={{ background: '#8e2230', color: '#fff', borderRadius: '10px', padding: '16px', margin: '12px 0', overflowWrap: 'anywhere' }} role="note" aria-label="직원 요청사항 작성 안내">
+      <strong style={{ display: 'block', fontSize: '1.15rem', lineHeight: 1.5, color: '#fff' }}>작성자 이름 및 상세 내용을 반드시 기재해 주세요.</strong>
+      <span style={{ display: 'block', marginTop: '6px', fontSize: '0.95rem', lineHeight: 1.6, color: '#fff' }}>이름 미기재 시 요청자를 확인할 수 없어 추가 확인 및 조치가 어렵습니다.</span>
+    </div>
     <form className="staff-request-form" onSubmit={copyRequest}>
       <label htmlFor="staff-request-category">요청 유형</label>
       <select id="staff-request-category" value={category} onChange={e => setCategory(e.target.value as StaffRequestType)}>
@@ -63,7 +67,7 @@ export function StaffRequestDialog({ onDismiss }: Props) {
       <label htmlFor="staff-request-details">요청 내용</label>
       <textarea id="staff-request-details" rows={5} minLength={10} maxLength={STAFF_REQUEST_MAX_LENGTH}
         required value={details} onChange={e => { setDetails(e.target.value); setStatus(''); setCopyFailed(false) }}
-        placeholder="예: 고객이 근처 세탁소를 자주 문의합니다. 주변 시설에 추가해 주세요." />
+        placeholder="작성자 이름: (본인 이름)&#10;상세 내용: 고객이 근처 세탁소를 자주 문의합니다. 주변 시설에 추가해 주세요." />
       <div className="staff-request-count">{details.trim().length} / {STAFF_REQUEST_MAX_LENGTH}자 · 10자 이상 작성</div>
       <p className="staff-request-privacy">고객 이름·객실번호·전화번호 등 개인정보를 적지 마세요. 요청만으로 호텔 안내 내용이 변경되지는 않습니다.</p>
       <div className="staff-request-actions">
