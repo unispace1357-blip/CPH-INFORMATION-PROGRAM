@@ -36,5 +36,5 @@ jobs:
             done
             curl -fsS "http://127.0.0.1:$port/" >/dev/null
           done
-          npm run test:ui
           CPH_QA_BASE_URL=http://127.0.0.1:5173 node scripts/email-browser-qa.cjs
+      # Existing full Staff/Guest/Admin regression is run independently by the repository's PR workflow.
