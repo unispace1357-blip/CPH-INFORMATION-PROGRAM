@@ -761,13 +761,14 @@ const names = (items, lang = 'ko') => items.map(x => x.translations[lang].name);
     assert.ok((await guest.locator('#guest-hotel-detail').innerText()).includes('35,000'));
     await guest.locator('#guest-hotel-petStay').click();
     assert.equal(await guest.locator('#guest-hotel-detail .hotel-numbered-item').count(),9);
+    assert.match(await guest.locator('#guest-hotel-detail').innerText(), /반려동물|펫캉스/);
     assert.match(await guest.locator('#guest-hotel-detail').innerText(),/33,000/);
     assert.match(await guest.locator('#guest-hotel-detail').innerText(),/55,000/);
     await hotelCategories.getByRole('button', { name: '객실 이용' }).click();
     assert.ok((await guest.locator('#guest-hotel-detail').innerText()).includes('선반'));
     assert.ok((await guest.locator('#guest-hotel-detail').innerText()).includes('와인잔'));
     assert.ok((await guest.locator('#guest-hotel-detail').innerText()).includes('침대 옆'))
-    assert.ok((await guest.locator('#guest-hotel-detail').innerText()).includes('반려동물'));
+    assert.ok(!(await guest.locator('#guest-hotel-detail').innerText()).includes('반려동물'), 'Pet stay details belong to the dedicated category, not room usage');
     assert.ok((await guest.locator('#hotel-information .information-notice').innerText()).includes('200,000'));
     log('Guest: hotel policies, smoke notice, front desk delivery pickup, no unrelated notes repeated');
     for (const width of [320, 390, 768, 1280]) {

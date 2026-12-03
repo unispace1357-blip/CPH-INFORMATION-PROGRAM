@@ -4,6 +4,7 @@ import { GuideLayout } from './components/layout/GuideLayout'
 import { GuestPage } from './pages/guest/GuestPage'
 import { StaffPage } from './pages/staff/StaffPage'
 import { StaffHelpPage } from './pages/staff/StaffHelpPage'
+import { StaffEmailPage } from './pages/staff/StaffEmailPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 
 export default function App() {
@@ -19,6 +20,7 @@ export default function App() {
           <Route path="staff" element={<GuideLayout audience="staff" />}>
             <Route index element={<StaffPage />} />
             <Route path="help" element={<StaffHelpPage />} />
+            <Route path="email" element={<StaffEmailPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
           <Route element={<GuideLayout audience="guest" />}>

@@ -1,0 +1,40 @@
+name: Staff email pre-merge QA
+on:
+  push:
+    branches: [feature/staff-email-assistant]
+  pull_request:
+    paths:
+      - 'src/pages/staff/StaffEmailPage.tsx'
+      - 'src/services/emailDraft.ts'
+      - 'src/data/emailTemplates.ts'
+      - 'scripts/email-browser-qa.cjs'
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - run: npm run build:public-test
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Run browser regression suites
+        run: |
+          npm run dev -- --host 127.0.0.1 --port 5173 > /tmp/cph-web.log 2>&1 &
+          npm run admin:dev -- --host 127.0.0.1 --port 5190 > /tmp/cph-admin.log 2>&1 &
+          for port in 5173 5190; do
+            for i in $(seq 1 30); do
+              if curl -fsS "http://127.0.0.1:$port/" >/dev/null; then break; fi
+              sleep 1
+            done
+            curl -fsS "http://127.0.0.1:$port/" >/dev/null
+          done
+          CPH_QA_BASE_URL=http://127.0.0.1:5173 node scripts/email-browser-qa.cjs
+      # Existing full Staff/Guest/Admin regression is run independently by the repository's PR workflow.

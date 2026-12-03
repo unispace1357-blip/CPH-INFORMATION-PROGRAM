@@ -4,7 +4,7 @@ import { Icon } from '../ui/Icon'
 import { frontdeskScriptDataset } from '../../data/frontdeskScriptDataset'
 import { copyText } from '../../services/clipboard'
 
-type SearchScope = 'hotel' | 'facilities'
+type SearchScope = 'hotel' | 'facilities' | 'email'
 
 const quickTerms: { term: string; scope: SearchScope }[] = [
   { term: '체크인', scope: 'hotel' },
@@ -15,6 +15,7 @@ const quickTerms: { term: string; scope: SearchScope }[] = [
   { term: '냉방', scope: 'hotel' },
   { term: '타임스페이스', scope: 'facilities' },
   { term: '공항버스', scope: 'facilities' },
+  { term: '인보이스', scope: 'email' }
 ]
 
 /** Functional landing search, with explicit scope to avoid inventing cross-dataset results. */
@@ -31,18 +32,18 @@ export function StaffSearchHub({ onSearch }: { onSearch: (term: string, scope: S
     <div className="staff-hub-topline">
       <div>
         <h2 id="staff-dashboard-search-title">통합 검색</h2>
-        <p className="staff-search-hub-description">호텔 정보와 주변 시설, 영어 응대 문구를 빠르게 검색하세요.</p>
+        <p className="staff-search-hub-description">호텔 정보와 주변 시설, 영어 응대 문구, 이메일 양식을 빠르게 검색하세요.</p>
       </div>
       <label className="staff-hub-scope-chooser" htmlFor="staff-hub-scope">
         <span>검색 범위</span>
         <select id="staff-hub-scope" value={scope} onChange={e => setScope(e.target.value as SearchScope)}>
-          <option value="hotel">호텔 영어 응대</option><option value="facilities">주변 시설</option>
+          <option value="hotel">호텔 영어 응대</option><option value="facilities">주변 시설</option><option value="email">이메일 응대 양식</option>
         </select>
       </label>
     </div>
     <form className="staff-search-hub-form" onSubmit={submit}>
       <label className="staff-search-hub-input-label" htmlFor="staff-hub-input"><Icon name="search" size={21} /><span className="visually-hidden">검색어 입력</span></label>
-      <input id="staff-hub-input" type="search" value={term} onChange={e => setTerm(e.target.value)} placeholder="체크인, 조식, Wi-Fi, 타임스페이스 등 검색" autoComplete="off" />
+      <input id="staff-hub-input" type="search" value={term} onChange={e => setTerm(e.target.value)} placeholder="체크인, 조식, Wi-Fi, 인보이스 등 검색" autoComplete="off" />
       <button type="submit" className="button button--primary" disabled={!term.trim()} aria-label="검색">검색</button>
     </form>
     <div className="staff-search-suggestions" aria-label="자주 검색하는 항목">
