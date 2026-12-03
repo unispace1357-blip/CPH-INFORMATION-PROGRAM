@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { emailDataset } from '../../data/emailTemplates'
 import { createEmailDraft, missingEmailFields, hasUnfilledToken, searchEmailTemplates, calculateEarlyFee, formatEarlyAmount, formatEarlyTime, parseEmailFavorites, EMAIL_FAVORITES_KEY, tryEmailCopy } from '../../services/emailDraft'
-import type { EmailLanguage, EmailText, EmailTemplate } from '../../services/emailDraft'
+import type { EmailLanguage, EmailText, EmailTemplate, EmailRecipient } from '../../services/emailDraft'
 import '../../styles/staff-email.css'
 
 const categories = ['예약', '객실', '결제 및 서류', '분실물', '컴플레인', '일반']
@@ -36,13 +36,16 @@ function StaffEmailWorkspace({ routeState }: { routeState: unknown }) {
   const visibleTemplates=searchEmailTemplates(searchSource,query).filter(t=>!onlyFavorites||favorites.includes(t.id))
   const feeResult=calculateEarlyFee(arrivalTime,nightlyRate.trim()?Number(nightlyRate):undefined)
   const [language,setLanguage] = useState<EmailLanguage>('en')
+  const [recipient,setRecipient] = useState<EmailRecipient>('guest')
+  const [includeCancellationPolicy,setIncludeCancellationPolicy] = useState(false)
   const [values,setValues] = useState<Record<string,string>>({})
   const [edited,setEdited] = useState<EmailText | null>(null)
   const [showKorean,setShowKorean] = useState(false)
   const [status,setStatus] = useState('')
-  const generated = createEmailDraft(template,language,values)
+  const draftOptions = {recipient,includeCancellationPolicy}
+  const generated = createEmailDraft(template,language,values,draftOptions)
   const draft = edited ?? generated
-  const missing = missingEmailFields(template,values)
+  const missing = missingEmailFields(template,values,draftOptions)
   const incomplete = missing.length > 0 || hasUnfilledToken(draft) || !draft.subject.trim() || !draft.body.trim()
   const ready = !incomplete && !copying
   function invalidateCopy(){copySequence.current++;setManualCopy(null);setStatus('')}
@@ -67,12 +70,18 @@ function StaffEmailWorkspace({ routeState }: { routeState: unknown }) {
   function selectTemplate(next: EmailTemplate) {
     if (copying || (hasSelected && next.id === template.id) || !confirmDiscard()) return
     if (!edited && Object.values(values).some(v => v.trim()) && !window.confirm('다른 양식으로 이동하면 입력 내용이 초기화됩니다. 계속하시겠습니까?')) return
-    setHasSelected(true); setTemplate(next); setValues({}); setEdited(null); clearCalculator(); invalidateCopy()
+    setHasSelected(true); setTemplate(next); setValues({}); setRecipient('guest'); setIncludeCancellationPolicy(false); setEdited(null); clearCalculator(); invalidateCopy()
   }
   function selectLanguage(next: EmailLanguage) {
     if (copying || next === language || !confirmDiscard()) return
     if (!edited && Object.values(values).some(v => v.trim()) && !window.confirm('발송 언어를 변경하면 입력 내용이 초기화됩니다. 계속하시겠습니까?')) return
     setLanguage(next); setValues({}); setEdited(null); clearCalculator(); invalidateCopy()
+  }
+  function selectRecipient(next: EmailRecipient) {
+    if (copying || edited || next === recipient) return
+    setRecipient(next)
+    if(next !== 'named') setValues(previous=>({...previous,guest_name:''}))
+    invalidateCopy()
   }
   function updateField(key: string, value: string) {
     if (copying) return
@@ -80,7 +89,7 @@ function StaffEmailWorkspace({ routeState }: { routeState: unknown }) {
   }
   function reset() {
     if (copying || !window.confirm('입력 내용과 수정된 이메일을 모두 지울까요?')) return
-    setValues({}); setEdited(null); clearCalculator(); invalidateCopy()
+    setValues({}); setRecipient('guest'); setIncludeCancellationPolicy(false); setEdited(null); clearCalculator(); invalidateCopy()
   }
   function edit(part: keyof EmailText, value: string) {
     if (copying) return
@@ -141,14 +150,18 @@ function StaffEmailWorkspace({ routeState }: { routeState: unknown }) {
             <button type="button" disabled={!!edited||!(feeResult.kind==='hourly'||feeResult.kind==='night'&&feeResult.amount!==null)} onClick={applyFee}>시간·예상 요금 입력란에 적용</button>
             <p className="staff-email-hint">계산기 값은 적용 버튼을 누를 때만 반영됩니다. 적용 후 계산기 값을 변경하면 기존 시간·요금 입력값이 초기화됩니다. 직접 입력도 가능합니다.</p>
           </div>}
-          <div className="staff-email-fields">{template.fields.map(field=><label key={field.key} className={field.type==='textarea'?'staff-email-wide':''}><span>{field.labelKo} {field.required && <span aria-label="필수">*</span>}</span>{field.type==='textarea'?<textarea rows={3} autoComplete="off" disabled={!!edited} required={field.required} value={values[field.key]??''} onChange={e=>updateField(field.key,e.target.value)}/>:<input type="text" autoComplete="off" disabled={!!edited} required={field.required} value={values[field.key]??''} onChange={e=>updateField(field.key,e.target.value)}/>}</label>)}</div>
+          <div className="staff-email-languages" role="group" aria-label="수신자 유형">
+            {([{id:'guest',label:'일반 고객'},{id:'named',label:'고객 이름 입력'},{id:'company',label:'여행사·기업 담당자'}] as const).map(option=><button type="button" key={option.id} disabled={!!edited} aria-pressed={recipient===option.id} onClick={()=>selectRecipient(option.id)}>{option.label}</button>)}
+          </div>
+          {template.id==='reservation_quote'&&<div className="staff-email-calculator"><h3>취소·변경 규정 (선택)</h3><p className="staff-email-hint">해당 예약에 적용되는 조건인 경우에만 포함하세요. 기본값은 미포함입니다.</p><div className="staff-email-toolbar"><button type="button" disabled={!!edited} aria-pressed={includeCancellationPolicy} onClick={()=>{setIncludeCancellationPolicy(v=>!v);invalidateCopy()}}>{includeCancellationPolicy?'전날 17시 규정 포함 중':'전날 17시 규정 포함하기'}</button></div></div>}
+          <div className="staff-email-fields">{template.fields.filter(field=>field.key!=='guest_name'||recipient==='named').map(field=><label key={field.key} className={field.type==='textarea'?'staff-email-wide':''}><span>{field.labelKo} {field.required && <span aria-label="필수">*</span>}</span>{field.type==='textarea'?<textarea rows={3} autoComplete="off" disabled={!!edited} required={field.required} value={values[field.key]??''} onChange={e=>updateField(field.key,e.target.value)}/>:<input type="text" autoComplete="off" disabled={!!edited} required={field.required} value={values[field.key]??''} onChange={e=>updateField(field.key,e.target.value)}/>}</label>)}</div>
         </section>
         <section className="staff-email-panel">
           <div className="staff-email-section-head"><div><span className="staff-email-kicker">03. 이메일 미리보기</span><h2>제목 및 본문</h2></div><span className="staff-email-count">{missing.length ? `필수 정보 ${missing.length}개 남음` : '필수 정보 입력 완료'}</span></div>
           <p className="staff-email-hint">직접 수정은 필수 정보를 모두 입력한 후 가능합니다. 미입력 변수는 중괄호로 표시됩니다.</p>
           <label className="staff-email-label">제목 / Subject<input lang={language} autoComplete="off" readOnly={missing.length>0} value={draft.subject} onChange={e=>edit('subject',e.target.value)}/></label>
           <label className="staff-email-label">본문 / Body<textarea lang={language} rows={14} autoComplete="off" readOnly={missing.length>0} value={draft.body} onChange={e=>edit('body',e.target.value)}/></label>
-          {language !== 'ko' && <><button type="button" className="staff-email-secondary" aria-expanded={showKorean} onClick={()=>setShowKorean(v=>!v)}>{showKorean?'한국어 참고 양식 닫기':'한국어 참고 양식 보기'}</button>{showKorean && <div className="staff-email-reference"><p>표준 양식 참고용 (직접 편집 및 입력값 번역 미반영)</p><pre>{template.translations.ko.subject+'\n\n'+template.translations.ko.body}</pre></div>}</>}
+          {language !== 'ko' && <><button type="button" className="staff-email-secondary" aria-expanded={showKorean} onClick={()=>setShowKorean(v=>!v)}>{showKorean?'한국어 참고 양식 닫기':'한국어 참고 양식 보기'}</button>{showKorean && <div className="staff-email-reference"><p>표준 양식 참고용 (직접 편집 및 입력값 번역 미반영)</p><pre>{createEmailDraft(template,'ko',{},draftOptions).subject+'\n\n'+createEmailDraft(template,'ko',{},draftOptions).body}</pre></div>}</>}
           <p className="staff-email-hint">{incomplete?'필수 정보 및 미입력 변수를 먼저 확인하세요.':'복사할 준비가 되었습니다.'}</p>
           <div className="staff-email-actions"><button type="button" disabled={!ready} onClick={()=>void copy('subject')}>제목 복사</button><button type="button" disabled={!ready} onClick={()=>void copy('body')}>본문 복사</button><button type="button" className="staff-email-primary" disabled={!ready} onClick={()=>void copy('all')}>이메일 전체 복사</button></div>
           <p role="status" aria-live="polite" className="staff-email-status">{status}</p>
