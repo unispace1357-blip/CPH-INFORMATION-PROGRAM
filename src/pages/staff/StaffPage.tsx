@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { emailDataset } from '../../data/emailTemplates'
+import { searchEmailTemplates } from '../../services/emailDraft'
 import type { FacilityDataset } from '../../types/facility'
 import { ConciergeHero } from '../../components/ui/ConciergeHero'
 import { RoomClimateCards } from '../../components/ui/RoomClimateCards'
@@ -196,7 +198,8 @@ export function StaffPage() {
     requestAnimationFrame(() => document.getElementById(`staff-${target}-panel`)?.scrollIntoView({ block: 'start' }))
   }
 
-  function handleDashboardSearch(term: string, scope: StaffTab) {
+  function handleDashboardSearch(term: string, scope: StaffTab | 'email') {
+    if (scope === 'email') { navigate('/staff/email', { state: { emailIds: searchEmailTemplates(emailDataset.templates, term).map(t => t.id) } }); return }
     if (scope === 'hotel') {
       setHotelSearchRequest(previous => ({ query: term, sequence: (previous?.sequence ?? 0) + 1 }))
     } else {
@@ -228,6 +231,7 @@ export function StaffPage() {
         <button type="button" className={!showWork && activeTab === 'facilities' ? 'is-active' : ''} onClick={() => navigateStaffTab('facilities')}><Icon name="attraction" size={20} />주변 시설</button>
         <button type="button" className={showWork ? 'is-active' : ''} aria-pressed={showWork} onClick={() => { setShowWork(true); requestAnimationFrame(() => document.getElementById('staff-work-title')?.focus({ preventScroll: true })) }}><Icon name="grid" size={20} />업무용</button>
         <button type="button" onClick={() => { setShowWork(false); requestAnimationFrame(() => { const phrases = document.getElementById('staff-quick-phrases-title'); phrases?.scrollIntoView({ block: 'start' }); phrases?.focus({ preventScroll: true }) }) }}><Icon name="copy" size={20} />영어 응대 문구</button>
+        <button type="button" onClick={() => navigate('/staff/email')}><Icon name="copy" size={20} />이메일 응대 양식</button>
         <button type="button" onClick={() => navigate('/staff/help')}><Icon name="info" size={20} />도움말</button>
         <button type="button" onClick={() => document.querySelector<HTMLButtonElement>('.staff-request-trigger')?.click()}><Icon name="info" size={20} />요청 접수</button>
         <button type="button" onClick={() => document.querySelector<HTMLButtonElement>('.staff-admin-trigger')?.click()}><Icon name="lock" size={20} />관리자 화면</button>
