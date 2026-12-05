@@ -27,7 +27,7 @@ export const HOTEL_SEARCH_ALIASES: Readonly<Record<string, readonly string[]>> =
   'smoking-area': ["место для курения","курилка",'흡연실','흡연장','재떨이','담배피는곳','smoking area','ashtray'],
   'fire-alarm-safety': ["пожар","сигнализация",'화재','경보음','사이렌','비상방송','경종','fire alarm'],
   'pet-friendly-rooms': ['펫캉스','펫캉스 안내','반려견','애견동반','dog friendly','pet stay',"питомец","собака","кошка",'반려동물','펫','펫룸','애견','강아지','고양이','댕댕이','pet','dog','cat'],
-  'pet-declaration': ["регистрация питомца",'반려동물신고','펫신고','미신고','반려동물추가요금','pet registration'],
+  'pet-declaration': ["регистрация питомца",'반려동물신고','펫신고','미신고','pet registration'],
   'pet-cleaning-damage': ['펫캉스 청소비','애견 청소비','pet fee','pet cleaning fee',"уборка после питомца",'반려동물청소','펫청소','침구오염','가구파손','pet cleaning'],
   'room-item-damage': ["поломка","ущерб",'고장','파손','깨짐','변상','배상','damage'],
   'hotel-phone': ["номер телефона","телефон отеля",'전화번호','대표번호','연락처','프론트번호','phone','phone number'],

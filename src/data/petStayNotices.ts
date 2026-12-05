@@ -184,42 +184,40 @@ export const PET_STAY_NOTICES: readonly PetNotice[] = [
     }
   }
 ]
-export const PET_NOTE_INDEXES = [6,7,5,3,4] as const
+// H29 (source notes index 5) is historical only, per team-lead confirmation 2026-12-05.
+// Keep all original indices for excluding pet notes from general room guidance.
+export const PET_SOURCE_NOTE_INDEXES = [6,7,5,3,4] as const
+export const PET_NOTE_INDEXES = [6,7,3,4] as const
 export const PET_NOTE_LABELS: Record<GuideLanguage, readonly string[]> = {
   "ko": [
     "반려동물 동반 객실",
     "동반 신고",
-    "미신고 추가 요금",
     "침구 오염 추가 청소비",
     "가구 파손"
   ],
   "en": [
     "Pet-friendly rooms",
     "Pet declaration",
-    "Undeclared pet surcharge",
     "Soiled bedding cleaning fee",
     "Furniture damage"
   ],
   "zh-CN": [
     "宠物友好型客房",
     "宠物入住申报",
-    "未申报附加费用",
     "床品污染清洁费",
     "家具损坏"
   ],
   "ja": [
     "ペット同伴客室",
     "ペット同伴の申告",
-    "未申告追加料金",
     "寝具汚れの追加清掃費",
     "家具の破損"
   ],
   "ru": [
     "Номера для питомцев",
     "Уведомление о питомце",
-    "Доплата при отсутствии уведомления",
     "Уборка загрязнённого белья",
     "Повреждение мебели"
   ]
 }
-export const PET_NOTE_ALIAS_IDS = ['pet-friendly-rooms','pet-declaration','pet-declaration','pet-cleaning-damage','pet-cleaning-damage'] as const
+export const PET_NOTE_ALIAS_IDS = ['pet-friendly-rooms','pet-declaration','pet-cleaning-damage','pet-cleaning-damage'] as const
