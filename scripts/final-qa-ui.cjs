@@ -409,8 +409,12 @@ const names = (items, lang = 'ko') => items.map(x => x.translations[lang].name);
     guest.on('response', response => { if (response.status() >= 400) errors.push('Guest HTTP ' + response.status() + ' ' + response.url()); });
     await guest.goto(base + '/guest');
     await waitCards(guest, 27);
+    // The additional safety card moves the lazy-loaded featured photo further down the page.
+    // Bring it into the viewport before verifying its actual dimensions, then restore the top.
+    await guest.locator('.concierge-featured-image').scrollIntoViewIfNeeded();
     await guest.waitForFunction(() => [...document.querySelectorAll('.concierge-hero-image,.concierge-featured-image')].length === 2 &&
       [...document.querySelectorAll('.concierge-hero-image,.concierge-featured-image')].every(img => img.complete && img.naturalWidth >= 1600 && img.naturalHeight >= 900));
+    await guest.evaluate(() => window.scrollTo(0, 0));
     assert.ok((await guest.locator('.concierge-essentials').innerText()).includes('35,000'));
     assert.equal(await guest.locator('.concierge-essentials .concierge-fact').count(), 5);
     assert.match(await guest.locator('.concierge-fact--amenities').innerText(), /칫솔·치약·면도기|Toothbrush · toothpaste · razor/i);
