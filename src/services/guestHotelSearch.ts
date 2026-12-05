@@ -6,7 +6,7 @@ import { hotelParagraphs, hotelDisplayParagraphs, petStayParagraphs, generalHote
 import { operationalNoticesFor } from '../data/hotelOperationalNotices.ts'
 import { ROOM_CLIMATE_COPY } from '../data/roomClimateNotices.ts'
 import { GUEST_PARAGRAPH_ALIAS_IDS, HOTEL_SEARCH_ALIASES } from '../data/searchKeywordDictionary.ts'
-import { PET_STAY_NOTICES, PET_NOTE_LABELS, PET_NOTE_ALIAS_IDS, PET_NOTE_INDEXES } from '../data/petStayNotices.ts'
+import { PET_STAY_NOTICES, PET_NOTE_LABELS, PET_NOTE_ALIAS_IDS, PET_SOURCE_NOTE_INDEXES } from '../data/petStayNotices.ts'
 import { keywordScore } from './keywordRanking.ts'
 
 export const HOTEL_TOPICS = ['checkIn', 'checkOut', 'breakfast', 'parking', 'roomUsage', 'petStay'] as const satisfies readonly HotelCategory[]
@@ -98,7 +98,7 @@ export function searchHotelInformation(hotel: HotelDataset, language: GuideLangu
           [(field === 'notes' ? generalHotelNotes(hotel, lang) : field === 'roomUsage' || field === 'parking' || field === 'checkIn' || field === 'checkOut' ? hotelDisplayParagraphs(hotel, field, lang) : hotelParagraphs(hotel.translations[lang][field]))[index] ?? '',
             field === 'roomUsage' ? roomUsageDisplayLabels(lang)[index] ?? '' : field === 'parking' ? parkingDisplayLabels(lang)[index] ?? '' : ''].join(' ')).join(' ')
         const operational = field === 'roomUsage' ? operationalNoticesFor(field)[index - 13] : field === 'parking' ? operationalNoticesFor(field)[index - 1] : field === 'checkIn' || field === 'checkOut' ? operationalNoticesFor(field)[index - hotelParagraphs(hotel.translations[language][field]).length] : undefined
-        const sourceIndex = field === 'notes' && hasPetStayPolicy(hotel, language) && index >= 3 ? index + PET_NOTE_INDEXES.length : index
+        const sourceIndex = field === 'notes' && hasPetStayPolicy(hotel, language) && index >= 3 ? index + PET_SOURCE_NOTE_INDEXES.length : index
         const aliases = (GUEST_PARAGRAPH_ALIAS_IDS[field]?.[sourceIndex] ?? []).flatMap(id => HOTEL_SEARCH_ALIASES[id] ?? [])
         const searchable = normalizeHotelKeyword([allLanguages, ...(operational?.keywords ?? []), ...aliases].join(' '))
         const rank = keywordScore(query, [title], operational?.keywords ?? [], aliases, [allLanguages])

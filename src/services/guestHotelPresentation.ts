@@ -5,7 +5,7 @@ import { localizedValue } from '../i18n/formatters.ts'
 import { ROOM_CLIMATE_COPY, coolingNotice } from '../data/roomClimateNotices.ts'
 import { operationalNoticesFor } from '../data/hotelOperationalNotices.ts'
 import { EARLY_CHECK_IN_COPY } from '../data/checkInAmenitiesCopy.ts'
-import { PET_STAY_NOTICES, PET_NOTE_INDEXES } from '../data/petStayNotices.ts'
+import { PET_STAY_NOTICES, PET_NOTE_INDEXES, PET_SOURCE_NOTE_INDEXES } from '../data/petStayNotices.ts'
 
 export function hotelHasInformation(hotel: HotelDataset, language: GuideLanguage): boolean {
   return hotel.checkInTime !== null || hotel.checkOutTime !== null || Object.values(hotel.translations[language]).some(value => value.trim())
@@ -74,5 +74,5 @@ export function petStayParagraphs(hotel: HotelDataset, language: GuideLanguage):
 }
 export function generalHotelNotes(hotel: HotelDataset, language: GuideLanguage): string[] {
   const notes = hotelParagraphs(hotel.translations[language].notes)
-  return hasPetStayPolicy(hotel, language) ? notes.filter((_, index) => !(PET_NOTE_INDEXES as readonly number[]).includes(index)) : notes
+  return hasPetStayPolicy(hotel, language) ? notes.filter((_, index) => !(PET_SOURCE_NOTE_INDEXES as readonly number[]).includes(index)) : notes
 }

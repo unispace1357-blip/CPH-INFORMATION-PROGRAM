@@ -48,6 +48,16 @@ export function applyOperationalScripts(dataset: FrontdeskScriptDataset): Frontd
     reviewStatus: 'draft', lastVerifiedAt: null,
   }))
   const existing = dataset.scripts.map(script => {
+    // 2026-12-05: team lead confirmed removal of H29 from current guidance.
+    // Keep the original source JSON intact; declaration itself remains required.
+    if (script.id === 'pet-declaration') {
+      const { details: _historicalSurcharge, ...current } = script
+      return {
+        ...current,
+        keywords: script.keywords.filter(keyword => !['반려동물 추가요금','pet fee'].includes(keyword)),
+        staffChecks: script.staffChecks.filter(check => !check.includes('22,000')),
+      }
+    }
     const petNotices = script.id === 'pet-friendly-rooms' ? PET_STAY_NOTICES.filter(item => item.key !== 'fees') : script.id === 'pet-cleaning-damage' ? PET_STAY_NOTICES.filter(item => item.key === 'fees') : []
     if (petNotices.length) return { ...script, keywords: [...new Set([...script.keywords, ...petNotices.flatMap(item => item.keywords)])], details: { ko: [(script.details?.ko ?? script.quickAnswer.ko), ...petNotices.map(item => item.copy.ko[1])].join('\n'), en: [(script.details?.en ?? script.quickAnswer.en), ...petNotices.map(item => item.copy.en[1])].join('\n') } }
     return script.id !== 'check-in-time' ? script : {

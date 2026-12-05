@@ -300,3 +300,13 @@ test('pet English response covers eligibility, standard fees and supplies while 
   assert.match(fees.details!.en,/33,000.*55,000/)
   assert.ok(searchFrontdeskScripts(scripts,'펫캉스').some(s=>s.id===rooms.id))
 })
+
+ test('current staff pet declaration removes only the retired surcharge, preserving historical script and other fees',()=>{
+  const raw=fresh().scripts.find(s=>s.id==='pet-declaration')!
+  const active=frontdeskScriptDataset.scripts.find(s=>s.id==='pet-declaration')!
+  assert.match(JSON.stringify(raw),/22,000/)
+  assert.doesNotMatch(JSON.stringify(active),/22,000|22000/)
+  assert.deepEqual(active.quickAnswer,raw.quickAnswer)
+  assert.ok(searchFrontdeskScripts(frontdeskScriptDataset.scripts,'미신고').some(s=>s.id==='pet-declaration'))
+  assert.ok(!searchFrontdeskScripts(frontdeskScriptDataset.scripts,'22,000').some(s=>s.id==='pet-declaration'))
+})
