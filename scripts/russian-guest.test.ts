@@ -50,7 +50,9 @@ test('Russian complimentary amenities and printing are localized and searchable'
 test('Russian pet stay has dedicated labels, fees and keywords', async () => {
   const { petStayParagraphs, generalHotelNotes } = await import('../src/services/guestHotelPresentation.ts')
   const h=withRussianHotel(hotelDataset)
-  assert.equal(petStayParagraphs(h,'ru').length,9)
+  assert.equal(petStayParagraphs(h,'ru').length,8)
+  assert.doesNotMatch(petStayParagraphs(h,'ru').join(' '),/22 000/)
+  assert.match(hotelParagraphs(h.translations.ru.notes)[5]!,/22 000/)
   assert.match(petStayParagraphs(h,'ru')[1]!,/33 000.*55 000/)
   assert.equal(generalHotelNotes(h,'ru').length,3)
   assert.ok(searchHotelInformation(h,'ru','питомец').some(hit=>hit.category==='petStay'))
