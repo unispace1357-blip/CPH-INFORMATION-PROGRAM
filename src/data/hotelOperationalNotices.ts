@@ -713,6 +713,85 @@ export const HOTEL_OPERATIONAL_NOTICES: readonly OperationalNotice[] = [
         "text": "Документы можно распечатать с ноутбука слева от стойки регистрации. Стоимость печати — 100 вон за страницу."
       }
     }
+  },
+  // Facilities team request: toilet blockage prevention, 2026-12-05.
+  {
+    "id": "toilet-paper-disposal",
+    "guestCategory": "roomUsage",
+    "staffCategory": "room-usage",
+    "keywords": [
+      "변기",
+      "화장실",
+      "휴지",
+      "휴지통",
+      "변기 막힘",
+      "변기막힘",
+      "변기 막혔어요",
+      "막힌 변기",
+      "화장지",
+      "욕실",
+      "사용한 휴지",
+      "두루마리 휴지",
+      "변기 사용법",
+      "휴지 버리는 곳",
+      "toilet",
+      "toilet paper",
+      "used toilet paper",
+      "toilet blockage",
+      "clogged toilet",
+      "blocked toilet",
+      "bathroom",
+      "restroom",
+      "waste bin",
+      "trash can",
+      "bin",
+      "马桶",
+      "厕所",
+      "卫生间",
+      "卫生纸",
+      "厕纸",
+      "垃圾桶",
+      "马桶堵塞",
+      "トイレ",
+      "便器",
+      "トイレットペーパー",
+      "使用済み",
+      "ゴミ箱",
+      "ごみ箱",
+      "トイレの詰まり",
+      "унитаз",
+      "туалет",
+      "туалетная бумага",
+      "мусорное ведро",
+      "засор",
+      "засор унитаза"
+    ],
+    "question": {
+      "ko": "사용한 화장실 휴지는 어디에 버려야 하나요?",
+      "en": "Where should I dispose of used toilet paper?"
+    },
+    "copy": {
+      "ko": {
+        "title": "화장실 이용 안내",
+        "text": "변기 막힘 예방을 위해 사용하신 휴지는 휴지통에 버려주시기 바랍니다."
+      },
+      "en": {
+        "title": "Toilet use",
+        "text": "To prevent toilet blockages, please dispose of used toilet paper in the waste bin."
+      },
+      "zh-CN": {
+        "title": "卫生间使用须知",
+        "text": "为防止马桶堵塞，请将使用过的卫生纸丢入垃圾桶。"
+      },
+      "ja": {
+        "title": "トイレのご利用案内",
+        "text": "トイレの詰まりを防ぐため、使用済みのトイレットペーパーはゴミ箱にお捨てください。"
+      },
+      "ru": {
+        "title": "Правила пользования туалетом",
+        "text": "Во избежание засорения унитаза выбрасывайте использованную туалетную бумагу в мусорное ведро."
+      }
+    }
   }
 ]
 

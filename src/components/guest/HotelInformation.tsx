@@ -11,6 +11,7 @@ import type { HotelSearchHit } from '../../services/guestHotelSearch'
 import { CategoryCard } from '../ui/CategoryCard'
 import { InformationNotice } from '../ui/InformationNotice'
 import { SmokingPolicyNotice } from '../ui/SmokingPolicyNotice'
+import { ToiletPaperNotice } from '../ui/ToiletPaperNotice'
 import { LoadingState } from '../ui/LoadingState'
 import { Button } from '../ui/Button'
 import { SearchInput } from '../ui/SearchInput'
@@ -60,6 +61,7 @@ export function HotelInformation({ state, language, selected, onSelect, onClose 
       {state.status === 'loading' && <LoadingState label={m.ui.loadingHotel} />}
       {state.status === 'error' && <div role="alert"><InformationNotice title={m.ui.hotelDataErrorTitle} tone="warning"><p>{m.ui.dataErrorDescription}</p><Button variant="secondary" onClick={() => window.location.reload()}>{m.ui.refresh}</Button></InformationNotice></div>}
       {hotel && <SmokingPolicyNotice hotel={hotel} language={language} />}
+      {hotel && <ToiletPaperNotice hotel={hotel} language={language} />}
       {hotel && <RoomClimateCards language={language} onHeating={() => selectTopic('roomUsage')} onCooling={() => selectTopic('roomUsage')} />}
       {hotel && <BoutiqueEditorialTiles language={language} onHotelTopic={() => selectTopic('roomUsage')} />}
       {hotel && <ConciergeEssentials hotel={hotel} language={language} includeCheckout onHotelTopic={selectTopic} onAmenities={() => { setActiveHit({ category: 'roomUsage', source: 'topic', index: 4 }); onSelect('roomUsage') }} />}

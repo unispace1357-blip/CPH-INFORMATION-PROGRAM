@@ -224,13 +224,18 @@ const names = (items, lang = 'ko') => items.map(x => x.translations[lang].name);
     await staff.waitForFunction(() => document.querySelector('#staff-hotel-panel input[type="search"]')?.value === '주차', null, { timeout: 5000 });
     assert.equal(await staff.locator('#staff-hotel-panel input[type="search"]').inputValue(), '주차');
     await staff.locator('#staff-hotel-panel input[type="search"]').fill('');
-    await waitCards(staff, 52, '.frontdesk-script-card');
+    await waitCards(staff, 53, '.frontdesk-script-card');
     await staff.getByRole('navigation', { name: '직원 주요 업무 바로가기' }).getByRole('button', { name: '요청 접수' }).click();
     assert.equal(await staff.getByRole('dialog', { name: '직원 요청사항' }).count(), 1);
     await staff.getByRole('button', { name: '요청사항 창 닫기' }).click();
     log('Staff dashboard: safe rail navigation, scoped search, functional hotel cards and request entry');
-    await waitCards(staff, 52, '.frontdesk-script-card');
+    await waitCards(staff, 53, '.frontdesk-script-card');
     assert.deepEqual((await staff.locator('.frontdesk-script-title').allTextContents()).slice(0, 2), scripts.slice(0, 2).map(s => s.title));
+    await staff.locator('#staff-hotel-panel input[type="search"]').fill('변기 막힘');
+    await staff.locator('.frontdesk-script-card').filter({hasText:'화장실 이용 안내'}).click();
+    assert.match(await staff.locator('#frontdesk-script-detail').innerText(),/To prevent toilet blockages/);
+    await staff.locator('#staff-hotel-panel input[type="search"]').fill('');
+    await waitCards(staff, 53, '.frontdesk-script-card');
     assert.ok((await staff.locator('.information-notice').allTextContents()).some(t => t.includes('금연')));
     await staff.getByRole('button', { name: '요청사항', exact: true }).click();
     const requestDialog = staff.getByRole('dialog', { name: '직원 요청사항' });
@@ -286,8 +291,8 @@ const names = (items, lang = 'ko') => items.map(x => x.translations[lang].name);
     await hotel.getByRole('button',{name:'☆ 즐겨찾기 추가'}).click();
     assert.equal(await quickAccess.locator('.staff-quick-access-grid > div:first-child [data-shortcut="script:airport-limousine-6777"]').count(),1);
     await scriptSearch.fill('');
-    await waitCards(staff, 52, '.frontdesk-script-card');
-    log('Staff: 52 scripts, smoking priority, parking, delivery, airport bus and untouched English clipboard');
+    await waitCards(staff, 53, '.frontdesk-script-card');
+    log('Staff: 53 scripts, smoking priority, parking, delivery, airport bus and untouched English clipboard');
     log('Staff STEP 5: hotel script added to PC favorites without storing search text');
 
     await staff.getByRole('tab', { name: '주변 시설 안내' }).click();
@@ -404,8 +409,12 @@ const names = (items, lang = 'ko') => items.map(x => x.translations[lang].name);
     guest.on('response', response => { if (response.status() >= 400) errors.push('Guest HTTP ' + response.status() + ' ' + response.url()); });
     await guest.goto(base + '/guest');
     await waitCards(guest, 27);
+    // The additional safety card moves the lazy-loaded featured photo further down the page.
+    // Bring it into the viewport before verifying its actual dimensions, then restore the top.
+    await guest.locator('.concierge-featured-image').scrollIntoViewIfNeeded();
     await guest.waitForFunction(() => [...document.querySelectorAll('.concierge-hero-image,.concierge-featured-image')].length === 2 &&
       [...document.querySelectorAll('.concierge-hero-image,.concierge-featured-image')].every(img => img.complete && img.naturalWidth >= 1600 && img.naturalHeight >= 900));
+    await guest.evaluate(() => window.scrollTo(0, 0));
     assert.ok((await guest.locator('.concierge-essentials').innerText()).includes('35,000'));
     assert.equal(await guest.locator('.concierge-essentials .concierge-fact').count(), 5);
     assert.match(await guest.locator('.concierge-fact--amenities').innerText(), /칫솔·치약·면도기|Toothbrush · toothpaste · razor/i);
@@ -441,6 +450,7 @@ const names = (items, lang = 'ko') => items.map(x => x.translations[lang].name);
       const hero = rect('.guest-page > .concierge-hero');
       const search = rect('.concierge-hotel-search .search-control');
       const smoke = rect('#hotel-information .smoking-policy-notice');
+      const toilet = rect('#hotel-information .toilet-paper-notice');
       const facts = rect('#hotel-information .concierge-essentials');
       const topics = rect('#hotel-information .hotel-category-grid');
       const featured = rect('.guest-page > .concierge-featured');
@@ -451,19 +461,20 @@ const names = (items, lang = 'ko') => items.map(x => x.translations[lang].name);
       const amenities = rect('.concierge-fact--amenities');
       const additionalFactRow = amenities.height + 6;
       return { hero: [hero.top, hero.bottom], search: [search.top, search.bottom],
-        smoke: smoke.top, facts: facts.top, topics: topics.top, featured: featured.top,
+        smoke: smoke.top, smokeBottom: smoke.bottom, toilet: toilet.top, toiletBottom: toilet.bottom, toiletHeight: toilet.height, facts: facts.top, topics: topics.top, featured: featured.top,
         addedHeight: extraSections.reduce((a,b)=>a+b,0) + additionalFactRow + 36 };
     });
     assert.ok(mobileLayout.search[0] >= mobileLayout.hero[0] &&
       mobileLayout.search[0] < mobileLayout.hero[1] &&
       mobileLayout.search[1] <= mobileLayout.hero[1] + 18, 'Real search must overlap the photo-bottom: ' + JSON.stringify(mobileLayout));
     assert.ok(mobileLayout.smoke > mobileLayout.search[1] &&
-      mobileLayout.facts > mobileLayout.smoke &&
+      mobileLayout.toilet >= mobileLayout.smokeBottom &&
+      mobileLayout.facts > mobileLayout.toiletBottom &&
       mobileLayout.topics > mobileLayout.facts &&
       mobileLayout.featured > mobileLayout.topics,
-      'Mobile order: hero/search > smoking > facts > topic cards > Timespace: ' + JSON.stringify(mobileLayout));
+      'Mobile order: hero/search > smoking > toilet > facts > topic cards > Timespace: ' + JSON.stringify(mobileLayout));
     assert.ok(mobileLayout.addedHeight < 700, 'Added climate/quick-fact cards must remain compact: ' + JSON.stringify(mobileLayout));
-    assert.ok(mobileLayout.featured < 1100 + mobileLayout.addedHeight, 'Feature card must follow the existing header plus the approved extra notices: ' + JSON.stringify(mobileLayout));
+    assert.ok(mobileLayout.toiletHeight < 300 && mobileLayout.featured < 1100 + mobileLayout.addedHeight + mobileLayout.toiletHeight + 28, 'Feature card must follow the existing header plus the approved extra notices: ' + JSON.stringify(mobileLayout));
     await noOverflow(guest);
     await guest.evaluate(() => window.scrollTo(0, 0));
     await guest.screenshot({ path: path.join(output, 'guest-stage3-first-fold-390.png'), fullPage: false });
@@ -760,8 +771,17 @@ const names = (items, lang = 'ko') => items.map(x => x.translations[lang].name);
     await hotelSearch.fill('와이파이');
     assert.ok((await guest.locator('.hotel-search-results').innerText()).includes('Wi-Fi'));
     await guest.locator('.hotel-search-list button').first().click();
-    assert.equal(await guest.locator('.hotel-numbered-item').count(), 29);
+    assert.equal(await guest.locator('.hotel-numbered-item').count(), 30);
     assert.ok((await guest.locator('#guest-hotel-detail').innerText()).includes('침대 옆'));
+    await hotelSearch.fill('변기 막힘');
+    const toiletHit=guest.locator('.hotel-search-list button').filter({hasText:'화장실 이용 안내'});
+    await toiletHit.click();
+    assert.match(await guest.locator('#guest-hotel-detail').innerText(),/변기 막힘 예방을 위해 사용하신 휴지는 휴지통에 버려주시기 바랍니다/);
+    assert.match(await guest.locator('.toilet-paper-notice').innerText(),/휴지통에 버리기/);
+    assert.equal(await guest.locator('.toilet-paper-notice svg').count(),2);
+    assert.equal(await guest.locator('.smoking-policy-notice + .toilet-paper-notice').count(),1);
+    await hotelSearch.fill('toilet paper');
+    assert.equal(await guest.locator('.hotel-search-list button').filter({hasText:'화장실 이용 안내'}).count(),1);
     await hotelSearch.fill('조식');
     assert.ok((await guest.locator('.hotel-search-results').innerText()).includes('35,000'));
     await hotelSearch.fill('zz-unknown-guest-phrase');
