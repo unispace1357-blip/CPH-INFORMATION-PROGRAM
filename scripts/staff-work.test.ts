@@ -142,8 +142,8 @@ test('room assignment and type-change procedures preserve the supplied workflow 
 
 test('all selected visual guides map to existing staff articles and leave simple manuals text-only', async () => {
   const { VISUAL_GUIDE_IDS, hasVisualGuide } = await import('../src/data/staffVisualGuideIds.ts')
-  assert.equal(VISUAL_GUIDE_IDS.length,22)
-  assert.equal(new Set(VISUAL_GUIDE_IDS).size,22)
+  assert.equal(VISUAL_GUIDE_IDS.length,24)
+  assert.equal(new Set(VISUAL_GUIDE_IDS).size,24)
   const component=await readFile(new URL('../src/components/staff/StaffVisualGuide.tsx',import.meta.url),'utf8')
   for(const id of VISUAL_GUIDE_IDS){
     assert.ok(OPERATION_ARTICLES.some(a=>a.id===id),id)

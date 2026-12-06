@@ -22,6 +22,9 @@ import { BoutiqueEditorialTiles } from '../ui/BoutiqueEditorialTiles'
 import { RoomClimateCards } from '../ui/RoomClimateCards'
 import { ExpressCheckoutCard, VentilationDiagram } from './CheckoutVentilationGuides'
 import { EXPRESS_CHECKOUT_INDEX } from '../../data/checkoutVentilationCopy'
+import { SMART_TV_REMOTE_ID, SMART_TV_REMOTE_COPY } from '../../data/smartTvRemoteCopy'
+import { operationalNoticesFor } from '../../data/hotelOperationalNotices'
+import { SmartTvRemoteDiagram } from '../ui/SmartTvRemoteDiagram'
 
 const topics: { code: HotelCategory; icon: IconName }[] = [
   { code: 'checkIn', icon: 'checkIn' }, { code: 'checkOut', icon: 'checkOut' },
@@ -96,7 +99,7 @@ export function HotelInformation({ state, language, selected, onSelect, onClose 
         <div className="section-heading"><h3 ref={heading} tabIndex={-1}>{m.hotelCategories[selected]}</h3><Button variant="secondary" onClick={() => { setActiveHit(null); onClose() }}>{m.ui.closeDetails}</Button></div>
         <div className="hotel-topic-text"><HotelParagraphs text={hotelTopicText(hotel, selected, language)}
           labels={selected === 'roomUsage' ? roomUsageDisplayLabels(language) : selected === 'parking' ? parkingDisplayLabels(language) : selected === 'petStay' ? petStayDisplayLabels(language) : undefined} idPrefix="guest-hotel-topic-item"
-          supplement={selected==='roomUsage' ? index=>index===3 && <VentilationDiagram language={language}/> : undefined}
+          supplement={selected==='roomUsage' ? index=>index===3 ? <VentilationDiagram language={language}/> : operationalNoticesFor('roomUsage')[index-13]?.id===SMART_TV_REMOTE_ID ? <details className="smart-tv-remote-details"><summary>{SMART_TV_REMOTE_COPY[language].caption}</summary><SmartTvRemoteDiagram language={language}/></details> : undefined : undefined}
           renderParagraph={selected==='checkOut' && hasExpressCheckout(hotel,language) ? (paragraph,index)=>index===EXPRESS_CHECKOUT_INDEX ? <ExpressCheckoutCard language={language} paragraph={paragraph}/> : undefined : undefined} /></div>
         <dl className="detail-facts">
           {(selected === 'checkIn' || selected === 'checkOut') && <div><dt>{selected === 'checkIn' ? m.ui.checkInTimeLabel : m.ui.checkOutTimeLabel}</dt><dd>{localizedValue(selected === 'checkIn' ? hotel.checkInTime : hotel.checkOutTime, language, 'timeUnavailable')}</dd></div>}

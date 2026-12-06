@@ -1,0 +1,18 @@
+.smart-tv-remote-details{min-width:0;margin-top:8px;border:1px solid #d9c7be;border-radius:9px;padding:10px;overflow-wrap:anywhere}.smart-tv-remote-details summary{cursor:pointer;font-weight:700}
+.smart-tv-remote-figure{display:grid;grid-template-columns:minmax(85px,135px) minmax(0,1fr);gap:12px;align-items:start;margin:8px 0;max-width:100%;min-width:0;color:inherit}
+.smart-tv-remote-svg{width:100%;max-width:135px;height:auto;display:block}
+.smart-tv-remote-legend{list-style:none;margin:0;padding:0;display:grid;gap:8px;min-width:0}
+.smart-tv-remote-legend li{display:flex;gap:6px;align-items:start;min-width:0;overflow-wrap:anywhere}
+.smart-tv-index{flex:0 0 21px;display:grid;place-items:center;height:21px;border-radius:50%;background:#79414a;color:white;font-size:11px;font-weight:700}
+.smart-tv-remote-legend p,.smart-tv-phone p{margin:3px 0 0;font-size:.82rem;line-height:1.5;overflow-wrap:anywhere}
+.smart-tv-remote-figure figcaption,.smart-tv-screen-figure figcaption{grid-column:1/-1;font-size:.75rem;text-align:center;opacity:.85}
+.smart-tv-live-guide{min-width:0;display:grid;gap:10px;overflow-wrap:anywhere}
+.smart-tv-key-sequence{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.smart-tv-key-sequence span{display:grid;place-items:center;min-height:40px;background:#304c60;color:white;font-size:1.25rem;font-weight:800;border-radius:6px}
+.smart-tv-key-sequence span:first-child{font-size:.67rem}
+.smart-tv-warning{padding:9px;border:1px solid #b58d5d;background:#fff3df;color:#694326;border-radius:7px;font-weight:700;margin:0}
+.smart-tv-screen-figure{margin:0;display:grid;gap:6px;justify-items:center}
+.smart-tv-screen-figure svg{width:100%;max-width:540px;height:auto}
+.smart-tv-phone{border:1px solid #d7c6ae;padding:10px;border-radius:8px}
+.smart-tv-live-steps{margin:0;padding-left:1.4em;font-size:.85rem}
+@media(max-width:420px){.smart-tv-remote-figure{grid-template-columns:minmax(0,1fr);justify-items:center}.smart-tv-remote-legend{width:100%}.smart-tv-remote-svg{max-width:112px}}

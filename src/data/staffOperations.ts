@@ -30,7 +30,12 @@ export interface OperationArticle {
   review?: boolean
 }
 
+import { SMART_TV_REMOTE_ID, SMART_TV_REMOTE_COPY, SMART_TV_REMOTE_KEYWORDS } from './smartTvRemoteCopy.ts'
+import { SMART_TV_LIVE_ID, SMART_TV_LIVE_KEYWORDS, SMART_TV_LIVE_STEPS, SMART_TV_LIVE_WARNING, SMART_TV_LIVE_PHONE_KO, SMART_TV_REMOTE_PHONE_KO } from './staffSmartTvCopy.ts'
+
 export const OPERATION_ARTICLES: readonly OperationArticle[] = [
+  {id:SMART_TV_REMOTE_ID,category:'facilities',title:'삼성 스마트 TV 리모컨 기본 조작·전화 안내',keywords:[...SMART_TV_REMOTE_KEYWORDS],summary:'방향키와 확인 버튼, 볼륨·채널 조작 방식 구분',steps:SMART_TV_REMOTE_COPY.ko.items.map(([title,body])=>title+': '+body),notes:['전화 응대: '+SMART_TV_REMOTE_PHONE_KO],source:'직접 전달'},
+  {id:SMART_TV_LIVE_ID,category:'facilities',title:'스마트 TV 일반 채널 시청 방법',keywords:[...SMART_TV_LIVE_KEYWORDS],summary:'HOME → 오른쪽 2번 → 위 1번 → 오른쪽 2번',steps:[...SMART_TV_LIVE_STEPS],caution:SMART_TV_LIVE_WARNING,notes:['전화 응대: '+SMART_TV_LIVE_PHONE_KO],source:'직접 전달'},
   // 시설·고장 응대: 1차 구술 자료 + 사진 내 추가 냉난방 안내
   { id:'wifi-router',category:'facilities',title:"객실 와이파이 안 됨",keywords:['인터넷','공유기','wifi','무선 인터넷'],steps:["방재실에서 새 공유기 수령","객실 화장대 쪽에 설치","와이파이 연결 및 정상 작동 확인","H/K 리포트 작성"],followUp:"설치 후에도 연결되지 않으면 시설팀 연락.",source:'직접 전달' },
   { id:'smoke-window',category:'facilities',title:"배연창이 안 닫힘",keywords:['배연창','창문','안닫힘','차단기'],steps:["프론트에서 배연창 닫기 시도","안 되면 시설팀에 객실 옷장 위 상단 차단기 점검 요청(5초 내렸다가 올리는 방식)","카드키를 문에 다시 터치한 뒤 슬롯에 꽂고 재확인"],followUp:"계속 안 닫히면 시설팀 전달.",caution:"차단기 조작은 시설팀 담당. 감전 주의.",source:'직접 전달' },

@@ -1,5 +1,7 @@
 import type { GuideLanguage } from '../types/guide.ts'
 import type { FrontdeskScriptCategory } from '../types/frontdeskScript.ts'
+import { SMART_TV_REMOTE_ID, SMART_TV_REMOTE_COPY, SMART_TV_REMOTE_KEYWORDS, smartTvRemoteText } from './smartTvRemoteCopy.ts'
+import { GUEST_LANGUAGES } from '../types/guide.ts'
 
 type LocalizedNotice = { title: string; text: string }
 export interface OperationalNotice {
@@ -859,7 +861,11 @@ export const HOTEL_OPERATIONAL_NOTICES: readonly OperationalNotice[] = [
         "text": "Если вы выезжаете без посещения стойки регистрации, оставьте обе ключ-карты на столе и отправьте номер комнаты и сообщение о выезде по SMS на номер 010-2083-9073."
       }
     }
-  }
+  },
+  // Shared public remote basics only; the LIVE TV sequence is staff-only.
+  { id:SMART_TV_REMOTE_ID,guestCategory:'roomUsage',staffCategory:'room-usage',keywords:SMART_TV_REMOTE_KEYWORDS,
+    question:{ko:'삼성 스마트 TV 리모컨은 어떻게 사용하나요?',en:'How do I use the Samsung Smart TV remote?'},
+    copy:Object.fromEntries(GUEST_LANGUAGES.map(lang=>[lang,{title:SMART_TV_REMOTE_COPY[lang].title,text:smartTvRemoteText(lang)}])) as OperationalNotice['copy'] }
 ]
 
 export function operationalNoticesFor(category: 'roomUsage' | 'parking' | 'checkIn' | 'checkOut'): readonly OperationalNotice[] {
