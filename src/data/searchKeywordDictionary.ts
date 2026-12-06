@@ -8,7 +8,7 @@ export const HOTEL_SEARCH_ALIASES: Readonly<Record<string, readonly string[]>> =
   'room-heating-controls': ["отопление","холодно","тёплый пол","теплый пол","26 градусов",'난방','히터','보일러','춥다','추워요','온도','온돌','바닥난방','바닥 난방','최대온도','최대 온도','26도','26°C','난방시간','난방 시간','heating','heater','cold','temperature','underfloor heating','floor heating','地暖','床暖房'],
   'air-conditioning-controls': ["кондиционер","жарко","охлаждение","пульт",'에어컨','에어콘','냉방기','냉방','덥다','더워요','온도','리모컨','ac','cooling','air conditioning','hot','temperature'],
   'bedside-light-switch': ["свет","выключатель",'불','전등','조명','스위치','불끄기','light','lighting','light switch'],
-  'smoke-ventilation-window': ["окно","проветривание",'창문','창문열기','환기','바람','window','ventilation'],
+  'smoke-ventilation-window': ["окно","проветривание","жарко",'배연창','방연창','창문','창문열기','환기','바람','방이 더워요','객실이 더워요','OPEN','STOP','CLOSE','window','ventilation','smoke ventilation window','too hot','排烟窗','房间太热','通风','排煙窓','暑い','換気'],
   'disposable-amenities': ["зубная щетка","зубная щётка","паста","бритва",'칫솔','치약','면도기','어메니티','세면도구','amenity','amenities','toothbrush','toothpaste','razor'],
   'food-delivery': ["доставка еды","доставка","еда",'배달','배달음식','배민','배달의민족','쿠팡이츠','음식수령','선반','delivery'],
   'delivery-driver-access': ["курьер","доставка в номер",'문앞배달','객실배달','방까지','delivery driver'],
@@ -51,7 +51,7 @@ export const GUEST_PARAGRAPH_ALIAS_IDS: Readonly<Record<string, readonly (readon
   breakfast: [['breakfast-location'],['breakfast-hours'],['breakfast-last-entry'],['breakfast-adult-price'],['breakfast-child-price'],[]],
   parking: [['parking-fee','vehicle-registration'],['ev-charging-stations']],
   roomUsage: [
-    ['room-wifi'],['microwave-location'],['nearby-convenience-store'],['air-conditioning-controls'],
+    ['room-wifi'],['microwave-location'],['nearby-convenience-store'],['air-conditioning-controls','smoke-ventilation-window'],
     ['disposable-amenities'],['food-delivery'],['delivery-driver-access'],['fire-alarm-safety'],
     ['indoor-smoking-policy'],['guest-room-noise'],['room-slippers-items'],['bedside-light-switch'],
     ['room-heating-controls'],['hotel-gym'],['room-blanket-rental'],['bathtub-drain-controls'],['phone-charger-rental'],

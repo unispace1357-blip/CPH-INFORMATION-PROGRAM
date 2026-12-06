@@ -1,0 +1,15 @@
+/* Details only: never add a full-size card or image to the guest landing page. */
+.express-checkout-card,.ventilation-diagram{box-sizing:border-box;min-width:0;overflow-wrap:anywhere;border:1px solid #d9c7be;border-radius:10px;background:#fffaf5;color:#332c28;padding:12px;margin:8px 0}
+.express-checkout-card h4{font-size:1rem;color:#752f39;margin:0 0 6px;font-weight:800}
+.express-checkout-card p{margin:6px 0;line-height:1.5}
+.express-checkout-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.express-checkout-number{font-size:1.14rem;user-select:text}
+.express-checkout-actions button{max-width:100%;white-space:normal}
+.express-checkout-example{font-size:.85rem}
+.ventilation-diagram summary{cursor:pointer;font-weight:700;color:#752f39}
+.ventilation-diagram-body{display:flex;align-items:center;gap:12px;margin:10px 0;max-width:100%}
+.ventilation-switch{display:grid;gap:5px;width:90px;flex:0 0 90px;box-sizing:border-box;padding:6px;background:#dedbd5;border:1px solid #a49f97;border-radius:8px}
+.ventilation-switch-button{display:grid;place-items:center;min-height:38px;background:#fff;border:1px solid #aaa69f;border-radius:4px;color:#333;font-weight:800;font-size:12px}
+.ventilation-switch-labels{display:grid;gap:6px;min-width:0}
+.ventilation-switch-labels>div{display:flex;flex-direction:column;justify-content:center;min-height:39px;font-size:.8rem}
+.ventilation-diagram small{color:#665b54;font-size:.75rem}

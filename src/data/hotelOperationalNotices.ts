@@ -4,7 +4,7 @@ import type { FrontdeskScriptCategory } from '../types/frontdeskScript.ts'
 type LocalizedNotice = { title: string; text: string }
 export interface OperationalNotice {
   id: string
-  guestCategory: 'roomUsage' | 'parking' | 'checkIn'
+  guestCategory: 'roomUsage' | 'parking' | 'checkIn' | 'checkOut'
   staffCategory: FrontdeskScriptCategory
   copy: Record<GuideLanguage, LocalizedNotice>
   keywords: readonly string[]
@@ -792,9 +792,76 @@ export const HOTEL_OPERATIONAL_NOTICES: readonly OperationalNotice[] = [
         "text": "Во избежание засорения унитаза выбрасывайте использованную туалетную бумагу в мусорное ведро."
       }
     }
+  },
+  // H33: publication requested by hotel staff on 2026-12-06; historical reference unchanged.
+  {
+    "id": "express-sms-checkout",
+    "guestCategory": "checkOut",
+    "staffCategory": "check-in-out",
+    "keywords": [
+      "문자",
+      "문자퇴실",
+      "문자 체크아웃",
+      "문자 체크아웃 번호",
+      "문자 발송",
+      "간편퇴실",
+      "간편 체크아웃",
+      "빠른 체크아웃",
+      "프론트 안 가고 퇴실",
+      "프론트 거치지 않고 퇴실",
+      "카드키 반납",
+      "키 반납",
+      "객실 키 2개",
+      "호수",
+      "010-2083-9073",
+      "01020839073",
+      "express checkout",
+      "sms checkout",
+      "text checkout",
+      "checkout by text",
+      "room key return",
+      "退房短信",
+      "短信退房",
+      "快速退房",
+      "房卡",
+      "SMSチェックアウト",
+      "簡易チェックアウト",
+      "フロントに寄らず",
+      "カードキー返却",
+      "выезд по смс",
+      "быстрый выезд",
+      "смс",
+      "ключ-карты"
+    ],
+    "question": {
+      "ko": "프론트를 거치지 않고 퇴실할 수 있나요?",
+      "en": "Can I check out without visiting the front desk?"
+    },
+    "copy": {
+      "ko": {
+        "title": "간편 체크아웃 (문자 퇴실)",
+        "text": "프론트를 거치지 않고 퇴실하실 경우, 객실 키 2개를 테이블 위에 놓으신 후 010-2083-9073으로 객실 번호와 퇴실 사실을 문자로 보내주시기 바랍니다."
+      },
+      "en": {
+        "title": "Express check-out by SMS",
+        "text": "If you are checking out without visiting the front desk, please leave both room key cards on the table and send your room number and a check-out message by SMS to 010-2083-9073."
+      },
+      "zh-CN": {
+        "title": "快捷退房（短信退房）",
+        "text": "如无需前往前台办理退房，请将两张房卡放在桌上，并向010-2083-9073发送包含房号及退房信息的短信。"
+      },
+      "ja": {
+        "title": "簡易チェックアウト（SMS）",
+        "text": "フロントに立ち寄らずチェックアウトされる場合は、カードキー2枚をテーブルの上に置き、010-2083-9073へ客室番号と退室の旨をSMSでお送りください。"
+      },
+      "ru": {
+        "title": "Быстрый выезд по SMS",
+        "text": "Если вы выезжаете без посещения стойки регистрации, оставьте обе ключ-карты на столе и отправьте номер комнаты и сообщение о выезде по SMS на номер 010-2083-9073."
+      }
+    }
   }
 ]
 
 export function operationalNoticesFor(category: 'roomUsage' | 'parking' | 'checkIn' | 'checkOut'): readonly OperationalNotice[] {
-  return HOTEL_OPERATIONAL_NOTICES.filter(item => item.guestCategory === (category === 'checkOut' ? 'checkIn' : category))
+  return HOTEL_OPERATIONAL_NOTICES.filter(item => item.guestCategory === category || (category === 'checkOut' && item.guestCategory === 'checkIn'))
 }

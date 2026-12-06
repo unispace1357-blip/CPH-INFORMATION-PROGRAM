@@ -1,4 +1,5 @@
 import type { GuideLanguage } from '../types/guide.ts'
+import { VENTILATION_COPY } from './checkoutVentilationCopy.ts'
 
 /** Operational instruction received 2026-11-25. Switch off when the hotel resumes cooling.
  * No calendar inference; both public and staff copy use this setting.
@@ -58,7 +59,7 @@ export const ROOM_CLIMATE_COPY: Record<GuideLanguage, RoomClimateCopy> = {
   },
 }
 
-export function coolingNotice(language: GuideLanguage, winter = WINTER_COOLING_UNAVAILABLE): { primary: string; secondary?: string } {
+export function coolingNotice(language: GuideLanguage, winter = WINTER_COOLING_UNAVAILABLE): { primary: string; secondary?: string; ventilation?: string } {
   const copy = ROOM_CLIMATE_COPY[language]
-  return winter ? { primary: copy.winter, secondary: copy.seasonalControls } : { primary: copy.coolingControls }
+  return winter ? { primary: copy.winter, secondary: copy.seasonalControls, ventilation: VENTILATION_COPY[language].summary } : { primary: copy.coolingControls }
 }

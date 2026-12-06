@@ -4,6 +4,7 @@ import type { HotelCategory } from '../i18n/types.ts'
 import { localizedValue } from '../i18n/formatters.ts'
 import { ROOM_CLIMATE_COPY, coolingNotice } from '../data/roomClimateNotices.ts'
 import { operationalNoticesFor } from '../data/hotelOperationalNotices.ts'
+import { EXPRESS_CHECKOUT_ID, EXPRESS_CHECKOUT_INDEX, ventilationDetail } from '../data/checkoutVentilationCopy.ts'
 import { EARLY_CHECK_IN_COPY } from '../data/checkInAmenitiesCopy.ts'
 import { PET_STAY_NOTICES, PET_NOTE_INDEXES, PET_SOURCE_NOTE_INDEXES } from '../data/petStayNotices.ts'
 
@@ -30,7 +31,7 @@ export function roomUsageDisplayParagraphs(hotel: HotelDataset, language: GuideL
   if (paragraphs.length < 12) return paragraphs
   const copy = ROOM_CLIMATE_COPY[language]
   const cooling = coolingNotice(language)
-  paragraphs[3] = [cooling.primary, cooling.secondary].filter(Boolean).join('\n')
+  paragraphs[3] = [cooling.primary, ventilationDetail(language), cooling.secondary].filter(Boolean).join('\n')
   paragraphs[8] += '\n' + copy.smokingSensor
   paragraphs.push(copy.heating)
   return paragraphs
@@ -39,13 +40,25 @@ export function roomUsageDisplayParagraphs(hotel: HotelDataset, language: GuideL
 /** The current hotel data is the approved workbook snapshot. Keep synthetic/empty
  * datasets free of operational additions, as with the existing climate overlay.
  */
+export function hasExpressCheckout(hotel: HotelDataset, language: GuideLanguage): boolean {
+  return hotelParagraphs(hotel.translations[language].roomUsage).length >= 12 && hotelParagraphs(hotel.translations[language].checkOut).length >= 4
+}
+
 export function hotelDisplayParagraphs(hotel: HotelDataset, category: 'roomUsage' | 'parking' | 'checkIn' | 'checkOut', language: GuideLanguage): string[] {
   if (category === 'checkIn' || category === 'checkOut') {
     const paragraphs = hotelParagraphs(hotel.translations[language][category])
     if (category === 'checkIn' && hotel.checkInTime === '15:00' && paragraphs.length && hotelParagraphs(hotel.translations[language].roomUsage).length >= 12) {
       paragraphs[0] += ' ' + EARLY_CHECK_IN_COPY[language]
     }
-    if (paragraphs.length && hotelParagraphs(hotel.translations[language].roomUsage).length >= 12) return [...paragraphs, ...operationalNoticesFor(category).map(item => item.copy[language].text)]
+    if (paragraphs.length && hotelParagraphs(hotel.translations[language].roomUsage).length >= 12) {
+      const notices=operationalNoticesFor(category)
+      if (category === 'checkOut') {
+        const express=notices.find(item=>item.id===EXPRESS_CHECKOUT_ID)
+        if (express && hasExpressCheckout(hotel, language)) paragraphs.splice(EXPRESS_CHECKOUT_INDEX,0,express.copy[language].text)
+        return [...paragraphs,...notices.filter(item=>item.id!==EXPRESS_CHECKOUT_ID).map(item=>item.copy[language].text)]
+      }
+      return [...paragraphs,...notices.map(item=>item.copy[language].text)]
+    }
     return paragraphs
   }
   const paragraphs = category === 'roomUsage' ? roomUsageDisplayParagraphs(hotel, language) : hotelParagraphs(hotel.translations[language].parking)

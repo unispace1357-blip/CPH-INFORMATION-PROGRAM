@@ -10,7 +10,7 @@ export function RoomClimateCards({ language, onHeating, onCooling }: {
 }) {
   const copy = ROOM_CLIMATE_COPY[language]
   const cooling = coolingNotice(language)
-  const cards: { key: string; title: string; primary: string; secondary?: string; icon: IconName; action: () => void }[] = [
+  const cards: { key: string; title: string; primary: string; secondary?: string; ventilation?: string; icon: IconName; action: () => void }[] = [
     { key: 'heating', title: copy.heatingTitle, primary: copy.heating, icon: 'heating', action: onHeating },
     { key: 'cooling', title: copy.coolingTitle, ...cooling, icon: 'cooling', action: onCooling },
   ]
@@ -20,7 +20,7 @@ export function RoomClimateCards({ language, onHeating, onCooling }: {
       <span className="room-climate-copy">
         <strong className="room-climate-title">{card.title}</strong>
         <span className="room-climate-primary">{card.primary}</span>
-        {card.secondary && <span className="room-climate-secondary">{card.secondary}</span>}
+        {(card.ventilation ?? card.secondary) && <span className="room-climate-secondary">{card.ventilation ?? card.secondary}</span>}
       </span>
       <Icon name="arrow" size={18} className="room-climate-arrow" />
     </button>)}
