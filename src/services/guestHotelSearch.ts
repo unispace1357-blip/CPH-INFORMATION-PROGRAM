@@ -2,9 +2,10 @@ import type { HotelDataset } from '../types/hotel.ts'
 import type { GuideLanguage } from '../types/guide.ts'
 import type { HotelCategory } from '../i18n/types.ts'
 import { MESSAGES } from '../i18n/messages.ts'
-import { hotelParagraphs, hotelDisplayParagraphs, petStayParagraphs, generalHotelNotes, hasPetStayPolicy } from './guestHotelPresentation.ts'
+import { hotelParagraphs, hotelDisplayParagraphs, petStayParagraphs, generalHotelNotes, hasPetStayPolicy, hasExpressCheckout } from './guestHotelPresentation.ts'
 import { operationalNoticesFor } from '../data/hotelOperationalNotices.ts'
 import { ROOM_CLIMATE_COPY } from '../data/roomClimateNotices.ts'
+import { EXPRESS_CHECKOUT_ID, EXPRESS_CHECKOUT_INDEX } from '../data/checkoutVentilationCopy.ts'
 import { GUEST_PARAGRAPH_ALIAS_IDS, HOTEL_SEARCH_ALIASES } from '../data/searchKeywordDictionary.ts'
 import { PET_STAY_NOTICES, PET_NOTE_LABELS, PET_NOTE_ALIAS_IDS, PET_SOURCE_NOTE_INDEXES } from '../data/petStayNotices.ts'
 import { keywordScore } from './keywordRanking.ts'
@@ -91,15 +92,19 @@ export function searchHotelInformation(hotel: HotelDataset, language: GuideLangu
     }
     const sources = category === 'roomUsage' ? (['roomUsage', 'notes'] as const) : ([category] as const)
     for (const field of sources) {
+      const expressEnabled=field==='checkOut' && hasExpressCheckout(hotel,language)
+      const express=expressEnabled ? operationalNoticesFor('checkOut').find(item=>item.id===EXPRESS_CHECKOUT_ID) : undefined
       const paragraphs = field === 'notes' ? generalHotelNotes(hotel, language) : field === 'roomUsage' || field === 'parking' || field === 'checkIn' || field === 'checkOut' ? hotelDisplayParagraphs(hotel, field, language) : hotelParagraphs(hotel.translations[language][field])
       for (let index = 0; index < paragraphs.length; index++) {
-        const title = field === 'roomUsage' ? roomUsageDisplayLabels(language)[index] ?? '' : field === 'parking' ? parkingDisplayLabels(language)[index] ?? '' : MESSAGES[language].hotelCategories[category]
+        const isExpress=!!express && index===EXPRESS_CHECKOUT_INDEX
+        const title = isExpress ? express!.copy[language].title : field === 'roomUsage' ? roomUsageDisplayLabels(language)[index] ?? '' : field === 'parking' ? parkingDisplayLabels(language)[index] ?? '' : MESSAGES[language].hotelCategories[category]
         const allLanguages = languages.filter(lang => hotel.translations[lang]).map(lang =>
           [(field === 'notes' ? generalHotelNotes(hotel, lang) : field === 'roomUsage' || field === 'parking' || field === 'checkIn' || field === 'checkOut' ? hotelDisplayParagraphs(hotel, field, lang) : hotelParagraphs(hotel.translations[lang][field]))[index] ?? '',
             field === 'roomUsage' ? roomUsageDisplayLabels(lang)[index] ?? '' : field === 'parking' ? parkingDisplayLabels(lang)[index] ?? '' : ''].join(' ')).join(' ')
-        const operational = field === 'roomUsage' ? operationalNoticesFor(field)[index - 13] : field === 'parking' ? operationalNoticesFor(field)[index - 1] : field === 'checkIn' || field === 'checkOut' ? operationalNoticesFor(field)[index - hotelParagraphs(hotel.translations[language][field]).length] : undefined
-        const sourceIndex = field === 'notes' && hasPetStayPolicy(hotel, language) && index >= 3 ? index + PET_SOURCE_NOTE_INDEXES.length : index
-        const aliases = (GUEST_PARAGRAPH_ALIAS_IDS[field]?.[sourceIndex] ?? []).flatMap(id => HOTEL_SEARCH_ALIASES[id] ?? [])
+        const adjustedIndex=expressEnabled && index>EXPRESS_CHECKOUT_INDEX ? index-1 : index
+        const operational = isExpress ? express : field === 'roomUsage' ? operationalNoticesFor(field)[index - 13] : field === 'parking' ? operationalNoticesFor(field)[index - 1] : field === 'checkIn' || field === 'checkOut' ? operationalNoticesFor(field).filter(item=>item.id!==EXPRESS_CHECKOUT_ID)[adjustedIndex - hotelParagraphs(hotel.translations[language][field]).length] : undefined
+        const sourceIndex = field === 'notes' && hasPetStayPolicy(hotel, language) && index >= 3 ? index + PET_SOURCE_NOTE_INDEXES.length : adjustedIndex
+        const aliases = (isExpress ? [] : GUEST_PARAGRAPH_ALIAS_IDS[field]?.[sourceIndex] ?? []).flatMap(id => HOTEL_SEARCH_ALIASES[id] ?? [])
         const searchable = normalizeHotelKeyword([allLanguages, ...(operational?.keywords ?? []), ...aliases].join(' '))
         const rank = keywordScore(query, [title], operational?.keywords ?? [], aliases, [allLanguages])
         const fallback = tokens.every(token => tokenMatches(searchable, token)) || (categoryMatch && index === 0 && field !== 'notes')

@@ -5,7 +5,7 @@ import type { HotelCategory } from '../../i18n/types'
 import type { GuestDataState } from '../../services/loadGuestData'
 import { MESSAGES } from '../../i18n/messages'
 import { guestVerificationDate, localizedValue } from '../../i18n/formatters'
-import { hotelHasInformation, hotelTopicText, generalHotelNotes } from '../../services/guestHotelPresentation'
+import { hotelHasInformation, hotelTopicText, generalHotelNotes, hasExpressCheckout } from '../../services/guestHotelPresentation'
 import { searchHotelInformation, roomUsageDisplayLabels, parkingDisplayLabels, petStayDisplayLabels } from '../../services/guestHotelSearch'
 import type { HotelSearchHit } from '../../services/guestHotelSearch'
 import { CategoryCard } from '../ui/CategoryCard'
@@ -20,6 +20,8 @@ import { HotelParagraphs } from './HotelParagraphs'
 import { ConciergeEssentials } from '../ui/ConciergeEssentials'
 import { BoutiqueEditorialTiles } from '../ui/BoutiqueEditorialTiles'
 import { RoomClimateCards } from '../ui/RoomClimateCards'
+import { ExpressCheckoutCard, VentilationDiagram } from './CheckoutVentilationGuides'
+import { EXPRESS_CHECKOUT_INDEX } from '../../data/checkoutVentilationCopy'
 
 const topics: { code: HotelCategory; icon: IconName }[] = [
   { code: 'checkIn', icon: 'checkIn' }, { code: 'checkOut', icon: 'checkOut' },
@@ -62,7 +64,7 @@ export function HotelInformation({ state, language, selected, onSelect, onClose 
       {state.status === 'error' && <div role="alert"><InformationNotice title={m.ui.hotelDataErrorTitle} tone="warning"><p>{m.ui.dataErrorDescription}</p><Button variant="secondary" onClick={() => window.location.reload()}>{m.ui.refresh}</Button></InformationNotice></div>}
       {hotel && <SmokingPolicyNotice hotel={hotel} language={language} />}
       {hotel && <ToiletPaperNotice hotel={hotel} language={language} />}
-      {hotel && <RoomClimateCards language={language} onHeating={() => selectTopic('roomUsage')} onCooling={() => selectTopic('roomUsage')} />}
+      {hotel && <RoomClimateCards language={language} onHeating={() => selectTopic('roomUsage')} onCooling={() => { setActiveHit({category:'roomUsage',source:'topic',index:3}); onSelect('roomUsage') }} />}
       {hotel && <BoutiqueEditorialTiles language={language} onHotelTopic={() => selectTopic('roomUsage')} />}
       {hotel && <ConciergeEssentials hotel={hotel} language={language} includeCheckout onHotelTopic={selectTopic} onAmenities={() => { setActiveHit({ category: 'roomUsage', source: 'topic', index: 4 }); onSelect('roomUsage') }} />}
       {hotel && !hotelHasInformation(hotel, language) && <InformationNotice title={m.ui.hotelEmptyTitle}>{m.ui.hotelEmptyDescription}</InformationNotice>}
@@ -81,7 +83,7 @@ export function HotelInformation({ state, language, selected, onSelect, onClose 
           <li key={`${hit.category}-${hit.source}-${hit.index}`}>
             <button type="button" onClick={() => selectHit(hit)}>
               <strong>{m.hotelCategories[hit.category]}{hit.source === 'notes' ? ` · ${m.ui.notes}` : ''}</strong>
-              {(hit.category === 'roomUsage' || hit.category === 'parking' || hit.category === 'petStay') && hit.source === 'topic' && <span className="hotel-search-topic">{hit.title}</span>}
+              {(hit.category === 'roomUsage' || hit.category === 'parking' || hit.category === 'petStay' || (hit.category === 'checkOut' && hit.index === EXPRESS_CHECKOUT_INDEX && hasExpressCheckout(hotel,language))) && hit.source === 'topic' && <span className="hotel-search-topic">{hit.title}</span>}
               <span className="hotel-search-preview">{hit.text}</span>
             </button>
           </li>
@@ -93,7 +95,9 @@ export function HotelInformation({ state, language, selected, onSelect, onClose 
       <div id="guest-hotel-detail">{hotel && selected ? <div className="panel guest-topic-detail">
         <div className="section-heading"><h3 ref={heading} tabIndex={-1}>{m.hotelCategories[selected]}</h3><Button variant="secondary" onClick={() => { setActiveHit(null); onClose() }}>{m.ui.closeDetails}</Button></div>
         <div className="hotel-topic-text"><HotelParagraphs text={hotelTopicText(hotel, selected, language)}
-          labels={selected === 'roomUsage' ? roomUsageDisplayLabels(language) : selected === 'parking' ? parkingDisplayLabels(language) : selected === 'petStay' ? petStayDisplayLabels(language) : undefined} idPrefix="guest-hotel-topic-item" /></div>
+          labels={selected === 'roomUsage' ? roomUsageDisplayLabels(language) : selected === 'parking' ? parkingDisplayLabels(language) : selected === 'petStay' ? petStayDisplayLabels(language) : undefined} idPrefix="guest-hotel-topic-item"
+          supplement={selected==='roomUsage' ? index=>index===3 && <VentilationDiagram language={language}/> : undefined}
+          renderParagraph={selected==='checkOut' && hasExpressCheckout(hotel,language) ? (paragraph,index)=>index===EXPRESS_CHECKOUT_INDEX ? <ExpressCheckoutCard language={language} paragraph={paragraph}/> : undefined : undefined} /></div>
         <dl className="detail-facts">
           {(selected === 'checkIn' || selected === 'checkOut') && <div><dt>{selected === 'checkIn' ? m.ui.checkInTimeLabel : m.ui.checkOutTimeLabel}</dt><dd>{localizedValue(selected === 'checkIn' ? hotel.checkInTime : hotel.checkOutTime, language, 'timeUnavailable')}</dd></div>}
           <div><dt>{m.ui.hotelName}</dt><dd>{localizedValue(hotel.translations[language].name, language)}</dd></div>

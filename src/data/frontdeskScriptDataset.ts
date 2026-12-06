@@ -5,6 +5,7 @@ import { coolingNotice, ROOM_CLIMATE_COPY, WINTER_COOLING_UNAVAILABLE } from './
 import { HOTEL_OPERATIONAL_NOTICES } from './hotelOperationalNotices.ts'
 import { EARLY_CHECK_IN_COPY } from './checkInAmenitiesCopy.ts'
 import { PET_STAY_NOTICES } from './petStayNotices.ts'
+import { VENTILATION_COPY, ventilationDetail } from './checkoutVentilationCopy.ts'
 
 /** Apply the current operational amendment without rewriting the historical script snapshot. */
 export function applyRoomClimateScripts(dataset: FrontdeskScriptDataset, winter = WINTER_COOLING_UNAVAILABLE): FrontdeskScriptDataset {
@@ -23,11 +24,18 @@ export function applyRoomClimateScripts(dataset: FrontdeskScriptDataset, winter 
       const cooling: FrontdeskScript = {
         ...script, title: '에어컨·냉방 조절', keywords: [...script.keywords, '냉방 조절', 'cooling', '동절기', '겨울'],
         quickAnswer: { en: enCooling.primary, ko: koCooling.primary },
-        details: { en: enCooling.secondary ?? en.coolingControls, ko: koCooling.secondary ?? ko.coolingControls },
+        details: { en: [enCooling.ventilation,enCooling.secondary ?? en.coolingControls].filter(Boolean).join('\n'), ko: [koCooling.ventilation,koCooling.secondary ?? ko.coolingControls].filter(Boolean).join('\n') },
         staffChecks: ['현재 안내 내용은 냉방 조절 기준', '난방 조절 패널은 객실 전화기 위에 위치'],
       }
       return [cooling, heating]
     }
+    if (script.id === 'smoke-ventilation-window') return [{
+      ...script, title: '배연창 및 환기 문의',
+      keywords: [...new Set([...script.keywords,'배연창','더워요','방이 더워요','OPEN','STOP','CLOSE','too hot'])],
+      quickAnswer: { ko: VENTILATION_COPY.ko.summary, en: VENTILATION_COPY.en.summary },
+      details: { ko: ventilationDetail('ko'), en: ventilationDetail('en') },
+      staffChecks: ['침대 옆 버튼은 위에서부터 OPEN → STOP → CLOSE','정상 작동하지 않으면 프론트에 문의 안내'],
+    }]
     if (script.id === 'indoor-smoking-policy') return [{
       ...script, keywords: [...script.keywords, '흡연센서', '흡연 감지 센서', 'smoking detection sensor'],
       quickAnswer: { en: script.quickAnswer.en + ' ' + en.smokingSensor, ko: script.quickAnswer.ko + ' ' + ko.smokingSensor },
