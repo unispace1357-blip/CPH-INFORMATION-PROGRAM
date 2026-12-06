@@ -3,7 +3,7 @@ import whirlpoolGuide from '../../assets/staff-whirlpool-guide.webp'
 import type { ReactNode } from 'react'
 import type { OperationArticle } from '../../data/staffOperations'
 import { hasVisualGuide } from '../../data/staffVisualGuideIds'
-import { SmartTvRemoteDiagram } from '../ui/SmartTvRemoteDiagram'
+import { StaffSmartTvRemoteGuide } from './StaffSmartTvRemoteGuide'
 import { SmartTvLiveDiagram } from './SmartTvLiveDiagram'
 
 const glyphs = {
@@ -82,7 +82,7 @@ function TimeGuide({early,article}:{early:boolean;article:OperationArticle}) {
 function Content({article}:{article:OperationArticle}) {
   const s=article.steps
   switch(article.id){
-    case 'smart-tv-remote-controls': return <SmartTvRemoteDiagram language="ko"/>
+    case 'smart-tv-remote-controls': return <StaffSmartTvRemoteGuide/>
     case 'smart-tv-live-channel': return <SmartTvLiveDiagram/>
     case 'tv-remote': return <Branch question={{title:'일반 TV 하단 대기등 확인',detail:'빨간색 불빛이 보이나요?',icon:'tv'}} yes={{title:'불빛 있음',detail:'리모컨 전원 버튼 여러 번 누르기',icon:'remote'}} no={{title:'불빛 없음',detail:'메인보드·기타 고장 가능성 → 시설팀 전달',icon:'alert',warn:true}} footer={article.followUp}/>
     case 'tv-general-reset': return <><Flow steps={[{title:'메뉴 → 채널 → DTV 채널 선택',icon:'tv'},{title:'유선방송 → 확인',icon:'check'},{title:'자동 채널 설정 → 확인',icon:'settings'},{title:'100%가 되자마자 확인',icon:'alert',warn:true},{title:'중지하시겠습니까? → 예 → 확인',icon:'remote'},{title:'TV 채널 화면 복귀',icon:'tv'}]}/><Callout>일반 TV는 100% 즉시 확인 후 중지 선택.</Callout></>

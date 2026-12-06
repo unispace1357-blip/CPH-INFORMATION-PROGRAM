@@ -24,10 +24,10 @@ function ArticleDetail({ article }: { article: OperationArticle }) {
       <p><strong>주의</strong> {article.caution}</p>
     </div>}
     <StaffVisualGuide article={article}/>
-    <h3>{hasVisualGuide(article.id) ? '상세 처리 방법' : '처리 방법'}</h3>
+    {article.id!=='smart-tv-remote-controls' && <><h3>{hasVisualGuide(article.id) ? '상세 처리 방법' : '처리 방법'}</h3>
     <ol className="staff-work-steps">
       {article.steps.map((step, index) => <li key={index}><span className="staff-work-step-number" aria-hidden="true">{index + 1}</span><p>{step}</p></li>)}
-    </ol>
+    </ol></>}
     {article.followUp && <section className="staff-work-followup" aria-labelledby="staff-work-followup-title">
       <h3 id="staff-work-followup-title">안 될 때</h3>
       <p>{article.followUp}</p>

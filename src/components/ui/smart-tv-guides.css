@@ -16,3 +16,40 @@
 .smart-tv-phone{border:1px solid #d7c6ae;padding:10px;border-radius:8px}
 .smart-tv-live-steps{margin:0;padding-left:1.4em;font-size:.85rem}
 @media(max-width:420px){.smart-tv-remote-figure{grid-template-columns:minmax(0,1fr);justify-items:center}.smart-tv-remote-legend{width:100%}.smart-tv-remote-svg{max-width:112px}}
+
+/* Photo-based guide, only inside selected guest details / staff article. */
+.smart-tv-photo-guide,.staff-remote-manual{min-width:0;max-width:100%;display:grid;gap:12px;overflow-wrap:anywhere}
+.smart-tv-photo-guide h4,.staff-remote-manual h4{margin:0;font-size:1rem}
+.remote-intro,.remote-limit{margin:0;font-size:.85rem;line-height:1.5}
+.remote-overview{display:grid;grid-template-columns:minmax(0,245px) minmax(0,1fr);gap:12px;align-items:start}
+.remote-photo-figure{margin:0;display:grid;gap:8px;justify-items:center;min-width:0;max-width:100%}
+.remote-photo-stage{width:min(100%,245px);aspect-ratio:500/1475;position:relative;isolation:isolate;background:#3b3534;border-radius:10px}
+.remote-photo-stage img{position:absolute;left:10%;top:0;width:80%;height:100%;object-fit:fill;border-radius:7px;display:block}
+.remote-overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.remote-marker{position:absolute;transform:translate(-50%,-50%);min-width:26px;min-height:26px;width:26px;height:26px;border:2px solid #fff;background:#79414a;color:#fff;font-size:12px;font-weight:800;border-radius:50%;padding:0;line-height:1;cursor:pointer;z-index:1}
+.remote-marker[aria-pressed="true"]{background:#fff3ba;color:#351f22;border:2px solid #351f22;outline:2px solid #fff3ba;z-index:2}
+.remote-marker:focus-visible,.smart-tv-remote-legend button:focus-visible{outline:3px solid #84672c;outline-offset:2px}
+.remote-zoom{width:100%;max-width:245px;white-space:normal}
+.remote-overview.is-zoomed{grid-template-columns:minmax(0,1fr)}
+.remote-overview.is-zoomed .remote-photo-stage{width:min(100%,400px)}
+.remote-photo-figure figcaption{font-size:.75rem;text-align:center}
+.remote-selected,.remote-action-card{min-width:0;max-width:100%;border:1px solid #cdb9ac;border-radius:9px;padding:10px;background:#fffaf5;color:#332c28}
+.remote-selected h4{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.remote-selected p,.remote-action-card p{font-size:.85rem;line-height:1.5;margin:6px 0}
+.remote-closeup{display:block;width:100%;height:auto;max-width:260px;max-height:250px;margin:4px auto;border-radius:7px;background:#292625;overflow:hidden}
+.remote-action-labels{list-style:none;margin:5px 0;padding:0;display:grid;gap:5px;min-width:0}
+.remote-action-labels li{display:flex;align-items:center;gap:6px;font-size:.82rem;overflow-wrap:anywhere;min-width:0}
+.remote-action-labels b{display:grid;place-items:center;min-width:29px;min-height:29px;background:#304c60;color:#fff;border-radius:5px}
+.smart-tv-photo-guide .smart-tv-remote-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:100%}
+.smart-tv-photo-guide .smart-tv-remote-legend li{display:block}
+.smart-tv-remote-legend button{width:100%;height:100%;display:flex;gap:7px;text-align:start;align-items:start;background:#fffaf5;color:#332c28;border:1px solid #d9c7be;border-radius:8px;padding:9px;min-width:0;white-space:normal;cursor:pointer;overflow-wrap:anywhere}
+.smart-tv-remote-legend button[aria-pressed="true"]{border:2px solid #79414a;padding:8px}
+.remote-legend-body{display:block;font-size:.8rem;line-height:1.45;margin-top:3px}
+.remote-detail-cards{display:grid;gap:7px}
+.remote-action-card summary{cursor:pointer;font-weight:700;overflow-wrap:anywhere}
+.remote-action-card-body{margin-top:8px;display:grid;gap:8px}
+.remote-detail-item{display:grid;grid-template-columns:minmax(0,140px) minmax(0,1fr);gap:10px;align-items:center}
+.remote-phone-layout{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:10px;margin-top:8px}
+.remote-phone-layout button{white-space:normal;max-width:100%}
+@media(max-width:700px){.remote-overview,.remote-phone-layout{grid-template-columns:minmax(0,1fr)}.smart-tv-photo-guide .smart-tv-remote-legend{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:380px){.remote-detail-item{grid-template-columns:minmax(0,1fr)}}
