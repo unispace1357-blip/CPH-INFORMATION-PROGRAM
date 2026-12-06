@@ -10,7 +10,7 @@ export function HotelParagraphs({ text, labels, idPrefix, supplement, renderPara
         <span className="hotel-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
         <div className="hotel-numbered-content">
           {labels[index] && <h4>{labels[index]}</h4>}
-          <p>{paragraph}</p>
+          {renderParagraph?.(paragraph,index) ?? <p>{paragraph}</p>}
           {supplement?.(index)}
         </div>
       </li>

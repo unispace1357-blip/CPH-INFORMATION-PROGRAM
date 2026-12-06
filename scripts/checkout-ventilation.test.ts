@@ -38,7 +38,7 @@ test('ventilation updates cooling in place without increasing room item count or
   assert.deepEqual(VENTILATION_BUTTONS,['OPEN','STOP','CLOSE'])
   for(const lang of GUEST_LANGUAGES){
     const room=hotelDisplayParagraphs(hotel,'roomUsage',lang)
-    assert.equal(room.length,30)
+    assert.equal(room.length,31)
     assert.ok(room[3]!.startsWith(coolingNotice(lang,true).primary))
     assert.ok(room[3]!.includes(ventilationDetail(lang)))
     assert.match(room[3]!,/OPEN.*STOP.*CLOSE/)

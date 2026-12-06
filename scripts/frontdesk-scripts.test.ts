@@ -241,7 +241,7 @@ test('2026-11-25 operational amendment adds heating and sensor, with a single wi
 })
 
 test('five operational replies are categorized, searchable and keep charges distinct', () => {
-  assert.equal(frontdeskScriptDataset.scripts.length, 54)
+  assert.equal(frontdeskScriptDataset.scripts.length, 56)
   const cases = [
     ['헬스장', 'hotel-gym', 'hotel-facilities'],
     ['헬스', 'hotel-gym', 'hotel-facilities'],

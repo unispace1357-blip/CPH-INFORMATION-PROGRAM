@@ -6,6 +6,7 @@ import { HOTEL_OPERATIONAL_NOTICES } from './hotelOperationalNotices.ts'
 import { EARLY_CHECK_IN_COPY } from './checkInAmenitiesCopy.ts'
 import { PET_STAY_NOTICES } from './petStayNotices.ts'
 import { VENTILATION_COPY, ventilationDetail } from './checkoutVentilationCopy.ts'
+import { SMART_TV_LIVE_ID, SMART_TV_LIVE_KEYWORDS, SMART_TV_LIVE_PHONE_KO, SMART_TV_LIVE_PHONE_EN, SMART_TV_LIVE_WARNING } from './staffSmartTvCopy.ts'
 
 /** Apply the current operational amendment without rewriting the historical script snapshot. */
 export function applyRoomClimateScripts(dataset: FrontdeskScriptDataset, winter = WINTER_COOLING_UNAVAILABLE): FrontdeskScriptDataset {
@@ -55,6 +56,7 @@ export function applyOperationalScripts(dataset: FrontdeskScriptDataset): Frontd
     staffChecks: [], sourceType: 'user-provided', sourceSection: null,
     reviewStatus: 'draft', lastVerifiedAt: null,
   }))
+  additions.push({id:SMART_TV_LIVE_ID,category:'room-usage',title:'스마트 TV 일반 채널 시청 방법',keywords:[...SMART_TV_LIVE_KEYWORDS],question:{ko:'스마트 TV에서 일반 방송을 어떻게 보나요?',en:'How do I find regular TV channels?'},quickAnswer:{ko:SMART_TV_LIVE_PHONE_KO,en:SMART_TV_LIVE_PHONE_EN},staffChecks:[SMART_TV_LIVE_WARNING],sourceType:'user-provided',sourceSection:null,reviewStatus:'draft',lastVerifiedAt:null})
   const existing = dataset.scripts.map(script => {
     // 2026-12-05: team lead confirmed removal of H29 from current guidance.
     // Keep the original source JSON intact; declaration itself remains required.

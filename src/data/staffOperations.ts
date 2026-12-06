@@ -30,6 +30,9 @@ export interface OperationArticle {
   review?: boolean
 }
 
+import { SMART_TV_REMOTE_ID, SMART_TV_REMOTE_COPY, SMART_TV_REMOTE_KEYWORDS } from './smartTvRemoteCopy.ts'
+import { SMART_TV_LIVE_ID, SMART_TV_LIVE_KEYWORDS, SMART_TV_LIVE_STEPS, SMART_TV_LIVE_WARNING, SMART_TV_LIVE_PHONE_KO } from './staffSmartTvCopy.ts'
+
 export const OPERATION_ARTICLES: readonly OperationArticle[] = [
   // 시설·고장 응대: 1차 구술 자료 + 사진 내 추가 냉난방 안내
   { id:'wifi-router',category:'facilities',title:"객실 와이파이 안 됨",keywords:['인터넷','공유기','wifi','무선 인터넷'],steps:["방재실에서 새 공유기 수령","객실 화장대 쪽에 설치","와이파이 연결 및 정상 작동 확인","H/K 리포트 작성"],followUp:"설치 후에도 연결되지 않으면 시설팀 연락.",source:'직접 전달' },
@@ -47,6 +50,8 @@ export const OPERATION_ARTICLES: readonly OperationArticle[] = [
   { id:'parksuite-skylight',category:'facilities',title:"파크스위트 스카이창이 안 열림",keywords:['파크스위트','스카이창','주파수','리모컨'],steps:["스카이창 2개가 각각 다른 주파수일 수 있음","각 창에 맞는 주파수 설정 후 방향키로 다시 시도"],followUp:"안 되면 시설팀 전달.",source:'직접 전달' },
   { id:'tv-voice',category:'facilities',title:"스마트 TV 음성 안내 끄기",keywords:['티비','TV','음성지원','접근성','화면 설명'],steps:["설정 → 일반 → 접근성 → 음성 안내 설정","음성 안내 '꺼짐' 선택"],source:'직접 전달' },
   {"id":"tv-network","category":"facilities","title":"스마트 TV 네트워크 연결 안 됨","keywords":["TV","티비","스마트TV","스마트티비","와이파이","wifi","Wi-Fi","인터넷","네트워크","네트워크 초기화","네트워크 재설정","무선연결","연결 안 됨","TV 인터넷","TV 와이파이"],"steps":["리모컨의 집 모양 홈 버튼 누르기","리모컨 상단 방향키로 왼쪽 이동 → 톱니바퀴 모양 설정 선택","네트워크 선택","네트워크 초기화 후 재설정 문구에서 확인 선택","무선 연결 선택","해당 객실 층의 와이파이로 다시 연결"],"followUp":"연결 안 되면 객실에서 직접 확인. 그래도 안 되면 층별 와이파이 초기화 검토 및 시설팀 전달(야간 제외).","source":"최신 정정"},
+  {id:SMART_TV_REMOTE_ID,category:'facilities',title:'스마트 TV 리모컨 조작 및 고객 응대 매뉴얼',keywords:[...SMART_TV_REMOTE_KEYWORDS],summary:'실제 사진으로 13개 버튼 위치와 조작 방법을 확인하고 상황별 전화 안내',steps:SMART_TV_REMOTE_COPY.ko.items.map(([title,body])=>title+': '+body),source:'직접 전달'},
+  {id:SMART_TV_LIVE_ID,category:'facilities',title:'스마트 TV 일반 채널 시청 방법',keywords:[...SMART_TV_LIVE_KEYWORDS],summary:'HOME → 오른쪽 2번 → 위 1번 → 오른쪽 2번',steps:[...SMART_TV_LIVE_STEPS],caution:SMART_TV_LIVE_WARNING,notes:['전화 응대: '+SMART_TV_LIVE_PHONE_KO],source:'직접 전달'},
   { id:'loose-outlet',category:'facilities',title:"콘센트 전기가 안 들어옴",keywords:['콘센트','멀티탭','플러그','헐거움'],steps:["콘센트가 헐거운지 먼저 확인","헐겁다면 시설팀에 상태 확인 요청","안전 확인 후 멀티탭 전달 가능 여부 판단"],followUp:"헐거움·과열·손상이 있으면 시설팀 점검.",caution:"접촉 불량 콘센트는 발열 위험. 점검 없이 멀티탭으로 대체하지 말 것.",source:'직접 전달' },
   { id:'fridge-noise',category:'facilities',title:"냉장고 소음 줄이기",keywords:['냉장고','소음','레버','약'],steps:["냉장고 내부 조절 레버를 '약'으로 변경","냉각 상태 확인"],source:'직접 전달' },
   {"id":"tv-general-reset","category":"facilities","title":"일반 TV 채널 리셋","keywords":["TV","티비","텔레비전","일반TV","일반티비","DTV","DTV채널선택","유선방송","채널","채널 리셋","TV 초기화","자동채널설정","자동채널검색","방송 안 나옴","채널 안 나옴","100%","중지"],"steps":["리모컨 메뉴 → 채널 → DTV 채널 선택","유선방송 선택 후 확인 버튼 누르기","바로 아래 자동 채널 설정 선택 → 확인 버튼 누르기(리셋 시작)","리셋 진행률이 100%가 되자마자 확인 버튼 누르기","'중지하시겠습니까?' 화면에서 '예' 선택 후 확인 버튼 누르기","TV 채널 화면으로 전환되는지 확인"],"source":"최신 정정"},
