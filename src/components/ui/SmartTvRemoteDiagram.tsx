@@ -31,8 +31,9 @@ export function RemoteButtonCloseup({language,button,mode='press'}:{language:Gui
 }
 export function RemoteActionLabels({language,mode}:{language:GuideLanguage;mode:RemoteDetailMode}){
   const a=SMART_TV_REMOTE_COPY[language].actions
+  const press={ko:'버튼 누르기',en:'Press button','zh-CN':'按下按键',ja:'ボタンを押す',ru:'Нажать кнопку'}[language]
   const rows=mode==='direction'?[[ '↑',0],['↓',1],['←',2],['→',3],['OK',4]]:mode==='volume'?[['↑',5],['↓',6]]:mode==='mute'?[['●',7]]:mode==='channel'?[['↑',8],['↓',9],['●',10],['↕',11]]:[['●',4]]
-  return <ul className="remote-action-labels">{rows.map(([icon,index])=><li key={index}><b aria-hidden="true">{icon}</b><span>{a[Number(index)]}</span></li>)}</ul>
+  return <ul className="remote-action-labels">{rows.map(([icon,index])=><li key={index}><b aria-hidden="true">{icon}</b><span>{mode==='press'?press:a[Number(index)]}</span></li>)}</ul>
 }
 function modeFor(button:number):RemoteDetailMode{return button===4||button===5?'direction':button===9?'volume':button===10?'channel':'press'}
 export function SmartTvRemoteDiagram({language}:{language:GuideLanguage}){
@@ -48,7 +49,7 @@ export function SmartTvRemoteDiagram({language}:{language:GuideLanguage}){
           <img src={remoteFull} width={260} height={959} loading="lazy" decoding="async" alt={c.caption} data-remote-full-photo/>
           <svg viewBox="0 0 500 1475" aria-hidden="true" className="remote-overlay" preserveAspectRatio="none">
             {n===4||n===5?<circle cx={x+50} cy={y} r={rx} fill="none" stroke="#fff3ba" strokeWidth="7"/>:<rect x={x+50-rx} y={y-ry} width={rx*2} height={ry*2} rx="12" fill="none" stroke="#fff3ba" strokeWidth="6"/>}
-            {REMOTE_FULL_MARKERS.map(([num,bx,by,_rx,_ry,mx,my])=><g key={num}><path d={`M${mx} ${my} L${bx+50} ${by}`} fill="none" stroke="#302221" strokeWidth={num===selected?8:5}/><path d={`M${mx} ${my} L${bx+50} ${by}`} fill="none" stroke="#fff3ba" strokeWidth={num===selected?5:2.5}/></g>)}
+            {REMOTE_FULL_MARKERS.map(([num,bx,by,_rx,_ry,mx,my])=><g key={num}><path d={`M${mx} ${my} L${num===4?bx-45:bx+50} ${num===4?by-60:by}`} fill="none" stroke="#302221" strokeWidth={num===selected?8:5}/><path d={`M${mx} ${my} L${num===4?bx-45:bx+50} ${num===4?by-60:by}`} fill="none" stroke="#fff3ba" strokeWidth={num===selected?5:2.5}/></g>)}
           </svg>
           {REMOTE_FULL_MARKERS.map(([num,_x,_y,_rx,_ry,mx,my])=><button key={num} type="button" className="remote-marker" data-remote-marker={num} aria-label={num+' '+c.items[num-1]![0]} aria-pressed={selected===num} style={{left:(mx/500*100)+'%',top:(my/1475*100)+'%'} as CSSProperties} onClick={()=>setSelected(num)}>{num}</button>)}
         </div>

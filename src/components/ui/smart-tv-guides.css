@@ -53,3 +53,7 @@
 .remote-phone-layout button{white-space:normal;max-width:100%}
 @media(max-width:700px){.remote-overview,.remote-phone-layout{grid-template-columns:minmax(0,1fr)}.smart-tv-photo-guide .smart-tv-remote-legend{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:380px){.remote-detail-item{grid-template-columns:minmax(0,1fr)}}
+
+/* Keep numbered targets within their stage, even inside narrow mobile detail panels. */
+.remote-photo-stage{width:min(calc(100% - 14px),245px)}
+.remote-overview.is-zoomed .remote-photo-stage{width:min(calc(100% - 14px),400px)}
