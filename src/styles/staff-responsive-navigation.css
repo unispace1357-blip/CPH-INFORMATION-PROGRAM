@@ -1,0 +1,51 @@
+/* Reuse the actual desktop actions. No duplicate navigation, content or data. */
+@media (max-width:1199px) {
+  .app-shell--staff .staff-board-rail {
+    display:grid;
+    position:static;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    width:100%;
+    min-width:0;
+    min-height:0;
+    gap:6px;
+    padding:8px;
+    border-radius:12px;
+    background:#34483d;
+    box-sizing:border-box;
+  }
+  .app-shell--staff .staff-board-rail-brand,
+  .app-shell--staff .staff-board-rail .staff-rail-secondary {display:none}
+  .app-shell--staff .staff-board-rail button {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:center;
+    gap:5px;
+    width:100%;
+    min-width:0;
+    min-height:48px;
+    padding:8px 5px;
+    margin:0;
+    border:1px solid rgba(222,208,181,.45);
+    border-radius:8px;
+    background:rgba(255,255,255,.06);
+    color:#fff5e7;
+    font-size:.85rem;
+    font-weight:700;
+    line-height:1.35;
+    text-align:center;
+    white-space:normal;
+    overflow-wrap:anywhere;
+  }
+  .app-shell--staff .staff-board-rail button .icon {flex:none}
+  .app-shell--staff .staff-board-rail button.is-active {
+    border-color:#e5cf9f;background:#d4bd94;color:#24382c;
+  }
+  .app-shell--staff .staff-board-rail button:focus-visible {outline:3px solid #e5cf9f;outline-offset:1px}
+}
+@media (max-width:550px) {
+  .app-shell--staff .staff-board-rail button {flex-direction:column;font-size:.76rem;min-height:62px}
+}
+@media print {
+  .app-shell--staff .staff-board-rail {display:none!important}
+}

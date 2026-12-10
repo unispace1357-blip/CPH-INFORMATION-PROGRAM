@@ -130,7 +130,7 @@ const names = (items, lang = 'ko') => items.map(x => x.translations[lang].name);
         'Desktop two-column workspace must remain usable at ' + width + ': ' + JSON.stringify(geometry));
       assert.ok(geometry.requestVisible, 'Staff request entry must remain visible at ' + width);
       if (width === 1024) {
-        assert.equal(geometry.railVisible, false, '1024px must use normal header without side rail');
+        assert.ok(geometry.railVisible && geometry.hero.y > 0, '1024px must expose compact staff navigation');
       } else {
         assert.ok(geometry.railVisible && geometry.hero.x >= geometry.railRight - 2,
           '1440px rail and photo must not overlap: ' + JSON.stringify(geometry));
@@ -149,6 +149,44 @@ const names = (items, lang = 'ko') => items.map(x => x.translations[lang].name);
     assert.equal(await staff.evaluate(() => location.hash), staffHashBefore, 'Staff rail must not replace HashRouter route');
     assert.equal(await staff.locator('#staff-hub-input').evaluate(el => document.activeElement === el), true);
     assert.equal(await staff.getByRole('heading', { name: 'Page not found' }).count(), 0);
+    // Exercise the previously unreachable small-screen entry points, not just their DOM presence.
+    const compact = await context.newPage();
+    for (const width of [320,390,768,1024,1199,1200,1440]) {
+      await compact.setViewportSize({width,height:900});
+      await compact.goto(base+'/staff');
+      const menu=compact.getByRole('navigation',{name:'직원 주요 업무 바로가기'});
+      await menu.getByRole('button',{name:'업무용',exact:true}).waitFor({state:'visible'});
+      await menu.getByRole('button',{name:'이메일 응대 양식',exact:true}).waitFor({state:'visible'});
+      await noOverflow(compact);
+      await menu.getByRole('button',{name:'업무용',exact:true}).click();
+      await compact.waitForURL('**/staff/work');
+      await compact.getByRole('heading',{name:'업무용 매뉴얼'}).waitFor();
+      await noOverflow(compact);
+      await menu.getByRole('button',{name:'이메일 응대 양식',exact:true}).click();
+      await compact.waitForURL('**/staff/email');
+      await compact.getByRole('heading',{name:'이메일 응대 양식'}).waitFor();
+      await noOverflow(compact);
+      await compact.getByRole('link',{name:'← 직원용 홈'}).click();
+      await compact.locator('#staff-hub-input').waitFor();
+      if(width===390) await compact.screenshot({path:path.join(output,'staff-responsive-nav-390.png'),fullPage:false});
+    }
+    await compact.setViewportSize({width:390,height:844});
+    await compact.goto(base+'/staff/work');
+    await compact.getByRole('heading',{name:'업무용 매뉴얼'}).waitFor();
+    await compact.reload();
+    await compact.getByRole('heading',{name:'업무용 매뉴얼'}).waitFor();
+    await compact.getByRole('navigation',{name:'직원 주요 업무 바로가기'}).getByRole('button',{name:'통합 검색'}).click();
+    await compact.locator('#staff-hub-input').waitFor();
+    await compact.locator('#staff-hub-scope').selectOption('work');
+    await compact.locator('#staff-hub-input').fill('월풀 안 멈춤');
+    await compact.getByRole('region',{name:'통합 검색'}).getByRole('button',{name:'검색',exact:true}).click();
+    await compact.locator('#staff-work-query').waitFor();
+    assert.equal(await compact.locator('#staff-work-query').inputValue(),'월풀 안 멈춤');
+    assert.ok(await compact.locator('[data-operation-id="whirlpool-noise"]').isVisible());
+    await compact.goBack();
+    await compact.locator('#staff-hub-input').waitFor();
+    await compact.close();
+    log('Responsive staff navigation: real work/email entry at 320–1440px, work direct route/reload/back and scoped search');
     // Work category contains the staff manuals, and it must not disturb the existing dashboard.
     const sidebar = staff.getByRole('navigation', { name: '직원 주요 업무 바로가기' });
     await sidebar.getByRole('button', { name: '업무용' }).click();
