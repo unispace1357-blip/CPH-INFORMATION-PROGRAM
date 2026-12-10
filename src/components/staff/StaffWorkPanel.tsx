@@ -40,8 +40,8 @@ function ArticleDetail({ article }: { article: OperationArticle }) {
 }
 
 /** Searchable, read-only operations manual; never added to guest dataset or public search. */
-export function StaffWorkPanel() {
-  const [query, setQuery] = useState('')
+export function StaffWorkPanel({initialQuery=''}:{initialQuery?:string} = {}) {
+  const [query, setQuery] = useState(initialQuery)
   const [category, setCategory] = useState<Filter>('all')
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const results = useMemo(() => searchOperations(OPERATION_ARTICLES, query, category), [query, category])

@@ -4,7 +4,7 @@ import { Icon } from '../ui/Icon'
 import { frontdeskScriptDataset } from '../../data/frontdeskScriptDataset'
 import { copyText } from '../../services/clipboard'
 
-type SearchScope = 'hotel' | 'facilities' | 'email'
+type SearchScope = 'hotel' | 'facilities' | 'email' | 'work'
 
 const quickTerms: { term: string; scope: SearchScope }[] = [
   { term: '체크인', scope: 'hotel' },
@@ -32,12 +32,12 @@ export function StaffSearchHub({ onSearch }: { onSearch: (term: string, scope: S
     <div className="staff-hub-topline">
       <div>
         <h2 id="staff-dashboard-search-title">통합 검색</h2>
-        <p className="staff-search-hub-description">호텔 정보와 주변 시설, 영어 응대 문구, 이메일 양식을 빠르게 검색하세요.</p>
+        <p className="staff-search-hub-description">호텔 정보, 주변 시설, 영어 응대, 업무 매뉴얼 및 이메일 양식을 검색하세요.</p>
       </div>
       <label className="staff-hub-scope-chooser" htmlFor="staff-hub-scope">
         <span>검색 범위</span>
         <select id="staff-hub-scope" value={scope} onChange={e => setScope(e.target.value as SearchScope)}>
-          <option value="hotel">호텔 영어 응대</option><option value="facilities">주변 시설</option><option value="email">이메일 응대 양식</option>
+          <option value="hotel">호텔 영어 응대</option><option value="facilities">주변 시설</option><option value="email">이메일 응대 양식</option><option value="work">업무용 매뉴얼</option>
         </select>
       </label>
     </div>

@@ -42,3 +42,6 @@
 
 /* Guest-only Boutique Concierge nearby facilities refresh. */
 @import './styles/guest-nearby-editorial.css';
+
+/* Staff navigation is accessible below the desktop sidebar breakpoint. */
+@import './styles/staff-responsive-navigation.css';

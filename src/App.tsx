@@ -21,6 +21,7 @@ export default function App() {
             <Route index element={<StaffPage />} />
             <Route path="help" element={<StaffHelpPage />} />
             <Route path="email" element={<StaffEmailPage />} />
+            <Route path="work" element={<StaffPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
           <Route element={<GuideLayout audience="guest" />}>

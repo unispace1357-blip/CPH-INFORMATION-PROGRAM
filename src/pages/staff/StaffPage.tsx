@@ -43,7 +43,13 @@ export function StaffPage() {
   const navigate = useNavigate()
   const handledHelpNavigation = useRef<string | null>(null)
   const [activeTab, setActiveTab] = useState<StaffTab>('hotel')
-  const [showWork, setShowWork] = useState(false)
+  const showWork = location.pathname === '/staff/work' || location.pathname === '/staff/work/'
+  const workQuery = (location.state as {workQuery?: string} | null)?.workQuery ?? ''
+  useEffect(() => {
+    if (!showWork) return
+    window.scrollTo(0, 0)
+    document.getElementById('staff-work-title')?.focus({preventScroll:true})
+  }, [showWork, location.key])
   const [dataState, setDataState] = useState<DataState>({ status: 'loading' })
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<StaffCategoryFilter>('all')
@@ -70,7 +76,7 @@ export function StaffPage() {
     if (target === 'timespace' && !dataset) return
     handledHelpNavigation.current = location.key
     if (target === 'facilities' || target === 'timespace' || target === 'print') setActiveTab('facilities')
-    if (target === 'english') setActiveTab('hotel')
+    if (target === 'english' || target === 'hotel') setActiveTab('hotel')
     if (target === 'timespace' && dataset) {
       setCategory('all')
       setQuery('타임스페이스')
@@ -80,6 +86,8 @@ export function StaffPage() {
     const destinations: Record<string, string> = {
       search: '#staff-hub-input',
       english: '#staff-hotel-panel',
+      hotel: '#staff-hotel-panel',
+      phrases: '#staff-quick-phrases-title',
       facilities: '#staff-facilities-panel',
       timespace: '#staff-facility-detail',
       quick: '.staff-quick-access',
@@ -188,17 +196,17 @@ export function StaffPage() {
     // On the normal dashboard preserve immediate focus for keyboard users and existing QA.
     // When returning from the work-only panel, wait until the search field is mounted.
     if (showWork) {
-      setShowWork(false)
-      requestAnimationFrame(focus)
+      navigate('/staff', {state:{helpTarget:'search'}})
     } else focus()
   }
   function navigateStaffTab(target: StaffTab) {
-    setShowWork(false)
+    if (showWork) { navigate('/staff', {state:{helpTarget:target}}); return }
     setActiveTab(target)
     requestAnimationFrame(() => document.getElementById(`staff-${target}-panel`)?.scrollIntoView({ block: 'start' }))
   }
 
-  function handleDashboardSearch(term: string, scope: StaffTab | 'email') {
+  function handleDashboardSearch(term: string, scope: StaffTab | 'email' | 'work') {
+    if (scope === 'work') { navigate('/staff/work', {state:{workQuery:term}}); return }
     if (scope === 'email') { navigate('/staff/email', { state: { emailIds: searchEmailTemplates(emailDataset.templates, term).map(t => t.id) } }); return }
     if (scope === 'hotel') {
       setHotelSearchRequest(previous => ({ query: term, sequence: (previous?.sequence ?? 0) + 1 }))
@@ -229,14 +237,14 @@ export function StaffPage() {
         <button type="button" className="staff-rail-search" onClick={focusSidebarSearch}><Icon name="search" size={20} />통합 검색</button>
         <button type="button" className={!showWork && activeTab === 'hotel' ? 'is-active' : ''} onClick={() => navigateStaffTab('hotel')}><Icon name="hotel" size={20} />호텔 안내</button>
         <button type="button" className={!showWork && activeTab === 'facilities' ? 'is-active' : ''} onClick={() => navigateStaffTab('facilities')}><Icon name="attraction" size={20} />주변 시설</button>
-        <button type="button" className={showWork ? 'is-active' : ''} aria-pressed={showWork} onClick={() => { setShowWork(true); requestAnimationFrame(() => document.getElementById('staff-work-title')?.focus({ preventScroll: true })) }}><Icon name="grid" size={20} />업무용</button>
-        <button type="button" onClick={() => { setShowWork(false); requestAnimationFrame(() => { const phrases = document.getElementById('staff-quick-phrases-title'); phrases?.scrollIntoView({ block: 'start' }); phrases?.focus({ preventScroll: true }) }) }}><Icon name="copy" size={20} />영어 응대 문구</button>
+        <button type="button" className={showWork ? 'is-active' : ''} aria-pressed={showWork} onClick={() => { if (!showWork) navigate('/staff/work') }}><Icon name="grid" size={20} />업무용</button>
+        <button type="button" onClick={() => { if(showWork){navigate('/staff',{state:{helpTarget:'phrases'}});return} requestAnimationFrame(() => { const phrases = document.getElementById('staff-quick-phrases-title'); phrases?.scrollIntoView({ block: 'start' }); phrases?.focus({ preventScroll: true }) }) }}><Icon name="copy" size={20} />영어 응대 문구</button>
         <button type="button" onClick={() => navigate('/staff/email')}><Icon name="copy" size={20} />이메일 응대 양식</button>
-        <button type="button" onClick={() => navigate('/staff/help')}><Icon name="info" size={20} />도움말</button>
-        <button type="button" onClick={() => document.querySelector<HTMLButtonElement>('.staff-request-trigger')?.click()}><Icon name="info" size={20} />요청 접수</button>
-        <button type="button" onClick={() => document.querySelector<HTMLButtonElement>('.staff-admin-trigger')?.click()}><Icon name="lock" size={20} />관리자 화면</button>
+        <button type="button" className="staff-rail-secondary" onClick={() => navigate('/staff/help')}><Icon name="info" size={20} />도움말</button>
+        <button type="button" className="staff-rail-secondary" onClick={() => document.querySelector<HTMLButtonElement>('.staff-request-trigger')?.click()}><Icon name="info" size={20} />요청 접수</button>
+        <button type="button" className="staff-rail-secondary" onClick={() => document.querySelector<HTMLButtonElement>('.staff-admin-trigger')?.click()}><Icon name="lock" size={20} />관리자 화면</button>
       </nav>
-      {showWork ? <StaffWorkPanel /> : <>
+      {showWork ? <StaffWorkPanel key={location.key} initialQuery={workQuery} /> : <>
       <section className="staff-intro" aria-label="프론트 안내 대시보드">
         <ConciergeHero audience="staff" />
         <div className="staff-intro-stats" aria-label="직원 안내 기능">
