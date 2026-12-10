@@ -193,6 +193,8 @@ const names = (items, lang = 'ko') => items.map(x => x.translations[lang].name);
     // Work category contains the staff manuals, and it must not disturb the existing dashboard.
     const sidebar = staff.getByRole('navigation', { name: '직원 주요 업무 바로가기' });
     await sidebar.getByRole('button', { name: '업무용' }).click();
+    await staff.waitForURL('**/staff/work');
+    await staff.getByRole('heading', { name: '업무용 매뉴얼' }).waitFor({state:'visible'});
     assert.equal(await staff.getByRole('heading', { name: '업무용 매뉴얼' }).count(), 1);
     assert.equal(await staff.locator('#staff-hub-input').count(), 0);
     assert.ok((await staff.locator('.staff-work-total').innerText()).includes('44개'));
@@ -275,6 +277,8 @@ const names = (items, lang = 'ko') => items.map(x => x.translations[lang].name);
     await staff.waitForFunction(() => document.querySelector('.staff-work-detail')?.textContent?.includes('5030'), null, { timeout: 5000 });
     assert.ok((await staff.locator('.staff-work-detail').innerText()).includes('5030'));
     await sidebar.getByRole('button', { name: '호텔 안내' }).click();
+    await staff.waitForURL('**/staff');
+    await staff.locator('#staff-hub-input').waitFor({state:'visible'});
     assert.equal(await staff.locator('#staff-hub-input').count(), 1);
     await sidebar.getByRole('button', { name: '주변 시설' }).click();
     assert.equal(await staff.getByRole('tab', { name: '주변 시설 안내' }).getAttribute('aria-selected'), 'true');
