@@ -103,6 +103,8 @@ const names = (items, lang = 'ko') => items.map(x => x.translations[lang].name);
     // Stage 5: check the previously untested desktop breakpoints, not just 1280px.
     for (const width of [1024, 1440]) {
       await staff.setViewportSize({ width, height: 900 });
+      await staff.locator('.staff-board-rail').waitFor({state:'visible'});
+      await staff.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
       await noOverflow(staff);
       const geometry = await staff.evaluate(() => {
         const rect = selector => {
@@ -115,6 +117,7 @@ const names = (items, lang = 'ko') => items.map(x => x.translations[lang].name);
         return {
           railVisible: rail && getComputedStyle(rail).display !== 'none',
           railRight: rail?.getBoundingClientRect().right,
+          railBottom: rail?.getBoundingClientRect().bottom,
           requestVisible: request && getComputedStyle(request).display !== 'none' && request.getBoundingClientRect().width > 0,
           hero: rect('.staff-intro .concierge-hero'),
           hub: rect('.staff-search-hub'),
@@ -130,7 +133,7 @@ const names = (items, lang = 'ko') => items.map(x => x.translations[lang].name);
         'Desktop two-column workspace must remain usable at ' + width + ': ' + JSON.stringify(geometry));
       assert.ok(geometry.requestVisible, 'Staff request entry must remain visible at ' + width);
       if (width === 1024) {
-        assert.ok(geometry.railVisible && geometry.hero.y > 0, '1024px must expose compact staff navigation');
+        assert.ok(geometry.railVisible && geometry.hero.y >= geometry.railBottom-2, '1024px compact navigation above hero: '+JSON.stringify(geometry));
       } else {
         assert.ok(geometry.railVisible && geometry.hero.x >= geometry.railRight - 2,
           '1440px rail and photo must not overlap: ' + JSON.stringify(geometry));

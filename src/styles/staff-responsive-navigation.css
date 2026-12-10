@@ -3,6 +3,7 @@
   .app-shell--staff .staff-board-rail {
     display:grid;
     position:static;
+    order:0;
     grid-template-columns:repeat(3,minmax(0,1fr));
     width:100%;
     min-width:0;

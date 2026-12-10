@@ -65,7 +65,7 @@ button.concierge-fact-button:hover, a.concierge-fact-button:hover { background:v
 .concierge-route-notice summary { cursor:pointer; font-weight:650; }
 .concierge-route-notice p { padding:6px 0; line-height:1.6; overflow-wrap:anywhere; }
 .app-shell--staff .staff-page { position:relative; }
-.staff-board-rail { display:none; }
+.staff-board-rail { display:grid; }
 .app-shell--staff .staff-intro { padding:0; border:0; background:transparent; overflow:visible; }
 .app-shell--staff .staff-intro::after { display:none; }
 .app-shell--staff .staff-intro .concierge-hero { min-height:210px; }
