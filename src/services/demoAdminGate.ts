@@ -45,3 +45,8 @@ export async function resume(role: Role): Promise<number> {
     return bytes.length === 32 && await matches(role, bytes) ? expires : 0
   } catch { return 0 }
 }
+
+// Used by the existing editor's "return to staff" action.
+export function revokeDemoAdminSession() {
+  lock('admin')
+}

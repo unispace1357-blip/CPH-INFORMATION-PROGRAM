@@ -25,13 +25,19 @@ export function WebLock({ role, children }: Props) {
     function check() {
       if (Date.now() >= expires) { lock(role); setExpires(0) }
     }
+    function restore(event: PageTransitionEvent) {
+      if (event.persisted) {
+        setExpires(0)
+        void resume(role).then(setExpires)
+      } else check()
+    }
     const timer = window.setTimeout(check, Math.max(0, expires - Date.now()))
     document.addEventListener('visibilitychange', check)
-    window.addEventListener('pageshow', check)
+    window.addEventListener('pageshow', restore)
     return () => {
       clearTimeout(timer)
       document.removeEventListener('visibilitychange', check)
-      window.removeEventListener('pageshow', check)
+      window.removeEventListener('pageshow', restore)
     }
   }, [expires, role])
 
