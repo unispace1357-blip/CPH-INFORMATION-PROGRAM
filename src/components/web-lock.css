@@ -1,0 +1,24 @@
+.web-lock {
+  display: grid; place-items: center; min-height: 100vh; min-height: 100dvh;
+  padding: 1.2rem; background: #f7f5f2; color: #30282a; box-sizing: border-box;
+}
+.web-lock form {
+  box-sizing: border-box; width: min(100%, 24rem); padding: clamp(1.25rem, 5vw, 2rem);
+  background: white; border: 1px solid #e5deda; border-radius: 1rem;
+  box-shadow: 0 10px 32px #41201b0c;
+}
+.web-lock small { color: #84283a; letter-spacing: .08em; font-size: .68rem; font-weight: 700; }
+.web-lock h1 { margin: .5rem 0 1.8rem; font-size: 1.6rem; }
+.web-lock label { font-size: .92rem; font-weight: 600; }
+.web-lock input, .web-lock button {
+  display: block; box-sizing: border-box; width: 100%; min-height: 48px; border-radius: .5rem;
+  padding: .75rem; font-size: 16px; margin: .5rem 0 1rem;
+}
+.web-lock input { border: 1px solid #bdb5ae; background: white; color: #30282a; }
+.web-lock button { background: #85243a; color: white; border: none; font-weight: 700; cursor: pointer; }
+.web-lock button:disabled { opacity: .7; }
+.web-lock a { display: block; text-align: center; padding: .5rem; color: #61494e; }
+.web-lock p { color: #99243d; font-size: .9rem; }
+.web-lock-bar { padding: 1rem; text-align: center; background: #f7f5f2; }
+.web-lock-bar button { min-height: 44px; background: white; border: 1px solid #85243a;
+  padding: .6rem 1rem; border-radius: .5rem; color: #85243a; cursor: pointer; }
