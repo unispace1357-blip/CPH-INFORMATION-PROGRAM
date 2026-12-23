@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Icon } from '../ui/Icon'
-import { grantDemoAdminSession, isDemoAdminPassword } from '../../services/demoAdminGate'
+import { unlock } from '../../services/demoAdminGate'
 
 type AdminAuthStatus = {
   ready:boolean
@@ -65,15 +65,13 @@ export function StaffAdminAccess(){
     event.preventDefault()
     if(busy||!status?.ready)return
     if(!window.cphAdmin){
-      if(isStaticDemo && isDemoAdminPassword(password)){
-        grantDemoAdminSession()
-        setPassword('')
-        // Always navigate within the Vite base path; never put credentials in URLs.
-        window.location.assign(import.meta.env.BASE_URL+'admin/')
-      }else{
-        setPassword('')
-        setMessage('비밀번호가 일치하지 않습니다.')
-      }
+      setBusy(true)
+      try {
+        if(isStaticDemo && await unlock('admin',password)){
+          window.location.assign(import.meta.env.BASE_URL+'admin/')
+        }else setMessage('비밀번호가 일치하지 않습니다.')
+      }catch{setMessage('인증할 수 없습니다. 브라우저의 사이트 저장 권한을 확인해 주세요.')}
+      finally{setPassword('');setBusy(false)}
       return
     }
     setBusy(true);setMessage('')
@@ -131,7 +129,7 @@ export function StaffAdminAccess(){
         </form>}
         {message&&<p role="status" className="staff-admin-message">{message}</p>}
         <p className="staff-admin-security-note">{!window.cphAdmin && isStaticDemo
-          ? '공개 정적 사이트의 비밀번호는 실제 보안 인증이 아닌 화면 잠금입니다. 소스에서 확인·우회할 수 있습니다. 개인정보나 비밀 정보는 입력하지 마세요.'
+          ? '공개 정적 사이트의 비밀번호는 실제 보안 인증이 아닌 화면 잠금입니다. 개인정보나 비밀 정보는 입력하지 마세요.'
           : 'Windows 전용 인증은 로컬 Windows 사용자 프로필에 저장됩니다. 같은 Windows 계정의 파일 접근자까지 막지는 못합니다.'}</p>
         <button type="button" onClick={dismiss} disabled={busy} className="staff-admin-cancel">직원 화면으로 돌아가기</button>
       </section>

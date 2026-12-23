@@ -40,6 +40,7 @@ const names = (items, lang = 'ko') => items.map(x => x.translations[lang].name);
   await context.route(/https:\/\/(?:m\.)?map\.naver\.com\//, r => r.fulfill({ contentType: 'text/html', body: '<p>Intercepted: no live route checked</p>' }));
   let staff, guest, admin;
   try {
+    await require('./web-lock-qa.cjs')(browser);
     assert.equal(dataset.facilities.length, 27);
     assert.equal(scripts.length, 33);
     staff = await context.newPage();
