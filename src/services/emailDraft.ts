@@ -6,12 +6,40 @@ export type EmailTemplate = {
   translations: Record<EmailLanguage, EmailText>; staffChecklistKo: string; searchKeywords: string[];
 }
 export type EmailDataset = { schemaVersion: string; status: string; languages: EmailLanguage[]; hotelNames: Record<EmailLanguage,string>; notesKo: string[]; templates: EmailTemplate[] }
-export function createEmailDraft(template: EmailTemplate, language: EmailLanguage, values: Record<string,string>): EmailText {
-  const replace = (text: string) => text.replace(/\{\{([a-z_]+)\}\}/g, (token, key: string) => values[key]?.trim() || token)
-  return { subject: replace(template.translations[language].subject), body: replace(template.translations[language].body) }
+export type EmailRecipient = 'guest' | 'named' | 'company'
+export type EmailDraftOptions = { recipient?: EmailRecipient; includeCancellationPolicy?: boolean }
+
+const genericGreeting: Record<EmailLanguage, Record<'guest' | 'company', string>> = {
+  ko: { guest: '안녕하세요, 고객님. 송도 센트럴파크 호텔입니다.', company: '안녕하세요, 담당자님. 송도 센트럴파크 호텔입니다.' },
+  en: { guest: 'Dear Valued Guest,', company: 'Dear Reservations Team,' },
+  'zh-CN': { guest: '尊敬的宾客：', company: '尊敬的预订部负责人：' },
 }
-export function missingEmailFields(template: EmailTemplate, values: Record<string,string>): EmailField[] {
-  return template.fields.filter(field => field.required && !values[field.key]?.trim())
+const cancellationPolicy: Record<EmailLanguage,string> = {
+  ko: '예약 취소 또는 일정 변경은 체크인 전날 오후 5시까지 가능합니다.',
+  en: 'Cancellations or changes can be made until 5:00 PM on the day before check-in.',
+  'zh-CN': '预订取消或日期变更可在入住前一天17:00前办理。',
+}
+const quoteClosing: Record<EmailLanguage,string> = {
+  ko: '저희 호텔에서 고객님을 만나 뵙기를 기대합니다.',
+  en: 'We look forward to welcoming you to our hotel.',
+  'zh-CN': '期待您的光临。',
+}
+export function createEmailDraft(template: EmailTemplate, language: EmailLanguage, values: Record<string,string>, options: EmailDraftOptions = {}): EmailText {
+  const recipient = options.recipient ?? 'named'
+  const source = template.translations[language]
+  let body = source.body
+  if (recipient !== 'named') {
+    const firstBreak = body.indexOf('\n\n')
+    if (firstBreak >= 0) body = genericGreeting[language][recipient] + body.slice(firstBreak)
+  }
+  if (template.id === 'reservation_quote' && options.includeCancellationPolicy) {
+    body = body.replace(quoteClosing[language], cancellationPolicy[language] + '\n\n' + quoteClosing[language])
+  }
+  const replace = (text: string) => text.replace(/\{\{([a-z_]+)\}\}/g, (token, key: string) => values[key]?.trim() || token)
+  return { subject: replace(source.subject), body: replace(body) }
+}
+export function missingEmailFields(template: EmailTemplate, values: Record<string,string>, options: EmailDraftOptions = {}): EmailField[] {
+  return template.fields.filter(field => field.required && (field.key !== 'guest_name' || (options.recipient ?? 'named') === 'named') && !values[field.key]?.trim())
 }
 export function hasUnfilledToken(text: EmailText): boolean { return /\{\{[^{}]+\}\}/.test(text.subject+'\n'+text.body) }
 
